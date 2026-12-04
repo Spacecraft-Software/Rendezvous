@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Mohamed Hammad <Mohamed.Hammad@SpacecraftSoftware.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+/target
+
+# Planning documents stay out of this repository. They are kept locally and
+# mirrored into the umbrella Docs repository (Spacecraft-Software/Docs,
+# rendezvous/prd/), which tracks them.
+/PRD.md
+/PLAN.md
+/TODO.md

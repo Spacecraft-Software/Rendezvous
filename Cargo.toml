@@ -1,0 +1,85 @@
+# SPDX-FileCopyrightText: 2026 Mohamed Hammad <Mohamed.Hammad@SpacecraftSoftware.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+[package]
+name = "rendezvous"
+version = "0.1.0"
+edition = "2024"
+# std::fs::File::try_lock (the launch lock, R-106) is stable since 1.89.
+rust-version = "1.89"
+description = "Join the running mpv or launch one: a single-instance mpv launcher beside umpv"
+license = "GPL-3.0-or-later"
+authors = ["Mohamed Hammad <Mohamed.Hammad@SpacecraftSoftware.org>"]
+homepage = "https://Rendezvous.SpacecraftSoftware.org/"
+repository = "https://github.com/Spacecraft-Software/Rendezvous"
+readme = "README.md"
+keywords = ["mpv", "umpv", "playlist", "media", "cli"]
+categories = ["command-line-utilities", "multimedia"]
+
+[dependencies]
+clap = { version = "4", features = ["derive", "env", "wrap_help"] }
+jiff = "0.2"
+rustix = { version = "1", features = ["fs", "process"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+shell-words = "1"
+
+# Release profile (Standard §3.2 — every applied and disabled flag is noted).
+#   applied:  lto = "fat", codegen-units = 1, strip = "symbols", opt-level = 3.
+#   disabled: -C target-cpu=native — the binary is packaged (§5.5) and must
+#             run on any x86-64/aarch64 host, not only the build machine.
+#   disabled: panic = "abort" — main() catches panics to emit the structured
+#             INTERNAL_ERROR envelope (CLI Standard, exit-codes §5).
+#   disabled: PGO — a ~1 ms join path gives a profile nothing to learn.
+#   disabled: mimalloc (M-MIMALLOC-APPS) — a C dependency for a process that
+#             makes a few dozen allocations; it would cost more than it saves.
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = "symbols"
+
+[lints.rust]
+ambiguous_negative_literals = "warn"
+missing_debug_implementations = "warn"
+redundant_imports = "warn"
+redundant_lifetimes = "warn"
+trivial_numeric_casts = "warn"
+unsafe_code = "forbid"
+unsafe_op_in_unsafe_fn = "warn"
+unused_lifetimes = "warn"
+
+[lints.clippy]
+cargo = { level = "warn", priority = -1 }
+complexity = { level = "warn", priority = -1 }
+correctness = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+perf = { level = "warn", priority = -1 }
+style = { level = "warn", priority = -1 }
+suspicious = { level = "warn", priority = -1 }
+allow_attributes_without_reason = "warn"
+as_pointer_underscore = "warn"
+assertions_on_result_states = "warn"
+clone_on_ref_ptr = "warn"
+deref_by_slicing = "warn"
+disallowed_script_idents = "warn"
+empty_drop = "warn"
+empty_enum_variants_with_brackets = "warn"
+empty_structs_with_brackets = "warn"
+expect_used = "warn"
+fn_to_numeric_cast_any = "warn"
+if_then_some_else_none = "warn"
+map_err_ignore = "warn"
+panic = "warn"
+redundant_type_annotations = "warn"
+renamed_function_params = "warn"
+semicolon_outside_block = "warn"
+undocumented_unsafe_blocks = "warn"
+unnecessary_safety_comment = "warn"
+unnecessary_safety_doc = "warn"
+unneeded_field_pattern = "warn"
+unused_result_ok = "warn"
+unwrap_used = "warn"
+literal_string_with_formatting_args = "allow"
+# Duplicate transitive versions (syn 2/3, windows-sys) come from clap and jiff;
+# they are not ours to unify. cargo-deny reports them separately.
+multiple_crate_versions = "allow"

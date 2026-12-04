@@ -1,0 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Mohamed Hammad <Mohamed.Hammad@SpacecraftSoftware.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Steelbore Standard §6.5 — every text file is stored LF, whatever a
+# contributor's core.autocrlf says.
+* text=auto eol=lf

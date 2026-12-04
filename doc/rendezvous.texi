@@ -1,0 +1,336 @@
+\input texinfo   @c -*- texinfo -*-
+@c SPDX-FileCopyrightText: 2026 Mohamed Hammad <Mohamed.Hammad@SpacecraftSoftware.org>
+@c SPDX-License-Identifier: CC-BY-SA-4.0
+@c
+@c The Rendezvous manual (Standard §8). Builds clean with:
+@c     makeinfo --no-split doc/rendezvous.texi
+@c %**start of header
+@setfilename rendezvous.info
+@documentencoding UTF-8
+@documentlanguage en
+@settitle Rendezvous Manual 0.1.0
+@c %**end of header
+
+@set PROJECT Rendezvous
+@set VERSION 0.1.0
+@set UPDATED 2026-12-04
+@set SUBDOMAIN https://Rendezvous.SpacecraftSoftware.org/
+
+@copying
+This manual is for @value{PROJECT} (version @value{VERSION}, updated
+@value{UPDATED}), a single-instance launcher for the mpv media player.
+
+Copyright @copyright{} 2026 Mohamed Hammad & Spacecraft Software.
+
+@quotation
+This document is licensed under the Creative Commons Attribution-ShareAlike
+4.0 International License (CC-BY-SA-4.0).  To view a copy of this licence,
+visit @url{https://creativecommons.org/licenses/by-sa/4.0/}.
+@end quotation
+@end copying
+
+@dircategory Spacecraft Software
+@direntry
+* Rendezvous: (rendezvous).     Join the running mpv or launch one.
+@end direntry
+
+@titlepage
+@title @value{PROJECT} Manual
+@subtitle Join the running mpv, or launch one
+@subtitle For version @value{VERSION}
+@author Mohamed Hammad
+@page
+@vskip 0pt plus 1filll
+@insertcopying
+
+Maintained by Mohamed Hammad
+@email{Mohamed.Hammad@@SpacecraftSoftware.org}.
+@*
+@uref{@value{SUBDOMAIN}}
+@end titlepage
+
+@contents
+
+@ifnottex
+@node Top
+@top @value{PROJECT}
+
+@insertcopying
+@end ifnottex
+
+@menu
+* Overview::            What Rendezvous does and how it relates to umpv.
+* Invocation::          Commands, options and examples.
+* Machine Output::      JSON, other formats, diagnostics and exit codes.
+* Environment::         Variables Rendezvous reads.
+* Desktop Integration:: Using Rendezvous from a file manager.
+* Accessibility::       Accessible mode and colour.
+* Index::               Concept index.
+@end menu
+
+@node Overview
+@chapter Overview
+
+@cindex single-instance player
+@cindex umpv
+@value{PROJECT} gives mpv @dfn{single-instance} behaviour.  The first call
+starts a player; every later call adds its files to that player's playlist
+instead of opening a second window.
+
+It is an alternative to mpv's own @command{umpv} script, not a replacement.
+Both tools use the same socket, so they feed the same player: a file opened
+with @command{umpv} and a file opened with @command{rendezvous} land in one
+mpv, whichever tool started it.
+
+@cindex socket path
+The shared socket is the first non-empty of @env{UMPV_SOCKET_DIR},
+@env{XDG_RUNTIME_DIR}, @env{HOME} and @env{TMPDIR}, followed by
+@file{/.umpv}.  When no player answers, @value{PROJECT} starts one exactly as
+@command{umpv} does:
+
+@example
+mpv --profile=builtin-pseudo-gui --input-ipc-server=@var{socket} -- @var{targets}@dots{}
+@end example
+
+@cindex launch lock
+Compared with @command{umpv}, @value{PROJECT}:
+
+@itemize @bullet
+@item
+takes a lock beside the socket while starting a player, so concurrent calls
+produce one player;
+@item
+removes a stale socket left by a crash, but only one owned by the current
+user, and only after a refused connection;
+@item
+talks to mpv over JSON IPC and checks every reply;
+@item
+reports missing files instead of skipping them silently;
+@item
+offers placement modes, a playlist listing and a status query.
+@end itemize
+
+One difference is deliberate: a target containing a control character
+(bytes 0x00--0x08, 0x0B--0x0C, 0x0E--0x1F) is rejected, where @command{umpv}
+would escape it.  One gap remains: @command{umpv} does not take the launch
+lock, so a @command{umpv} call and a @command{rendezvous} call at the same
+instant can still start two players.
+
+@node Invocation
+@chapter Invocation
+
+@menu
+* Queueing::            @code{queue add} and the shorthand.
+* Listing::             @code{queue list}.
+* Status::              @code{player status}.
+* Self-description::    @code{schema} and @code{describe}.
+* Global Options::      Options every command accepts.
+@end menu
+
+@node Queueing
+@section Queueing files
+
+@cindex queue add
+@example
+rendezvous [--] @var{target}@dots{}
+rendezvous queue add [--mode @var{mode}] [--strict] -- @var{target}@dots{}
+@end example
+
+A @var{target} is a local file or a URL.  Local paths become absolute; a
+target is a URL when the text before @samp{://} consists only of ASCII
+letters, digits and @samp{_}.  The bare form is a shorthand for
+@code{queue add}; put @samp{--} before a target literally named
+@file{queue}, @file{player}, @file{schema} or @file{describe}.
+
+@table @option
+@item --mode append
+After the last entry, starting playback if the player is idle (default).
+@item --mode next
+Right after the current entry, in the order given.
+@item --mode replace
+Discard the playlist and play these targets.  This needs @option{--yes},
+or a @samp{y} at the prompt when run interactively.  If a player appears
+while @value{PROJECT} waits for the launch lock, the targets are appended
+instead, because that playlist belongs to another caller.
+@item --strict
+Fail (exit 3) when any local target is missing.  Without it, missing files
+are skipped with a warning.
+@end table
+
+@example
+rendezvous film.mkv
+rendezvous queue add --mode next -- a.mkv b.mkv
+rendezvous queue add --dry-run --json -- *.mkv
+@end example
+
+@node Listing
+@section Listing the playlist
+
+@cindex queue list
+@example
+rendezvous queue list
+@end example
+
+Prints one line per entry: the 0-based index, @samp{*} for the current
+entry or @samp{-}, and the target, separated by tabs, followed by the title
+when mpv knows one.  With @option{--print0} only the targets are printed,
+each followed by a NUL byte, for @command{xargs -0}.  Exits 3 when no player
+is listening.
+
+@node Status
+@section Player status
+
+@cindex player status
+@example
+rendezvous player status
+@end example
+
+Reports whether a player is running, the socket and where its path came
+from, whether it is shared with @command{umpv}, the socket state
+(@samp{absent}, @samp{listening} or @samp{stale}), and for a running player
+its process id, mpv version, playlist length and current entry.
+
+@node Self-description
+@section Self-description
+
+@cindex schema
+@cindex describe
+@code{rendezvous schema [@var{noun} [@var{verb}]]} prints the JSON Schema
+(Draft 2020-12) of every command, with its exit codes and examples, plus the
+error and diagnostic code tables.  @option{--format anthropic},
+@option{openai}, @option{gemini} or @option{mcp} prints tool definitions
+ready for those function-calling interfaces.
+
+@code{rendezvous describe} prints a short capability manifest and the output
+profile detected for the current environment.
+
+@node Global Options
+@section Global options
+
+@table @option
+@item --json
+Same as @option{--format json}.
+@item --format @var{fmt}
+@code{json}, @code{jsonl}, @code{yaml} or @code{csv}.  @code{explore} is
+accepted and falls back to JSON with a warning.
+@item --fields @var{a},@var{b}
+Keep only these fields of each record.  An unknown field is an error.
+@item --dry-run
+Show what @code{queue add} would do without starting or contacting the
+player beyond a read-only probe.
+@item -v, --verbose
+Also show @samp{[INFO]} lines, including the resolved socket.
+@item -q, --quiet
+Show errors only.  The data payload on standard output is unaffected.
+@item --no-color, --color @var{when}
+Colour control for the diagnostic tags.
+@item -0, --print0
+NUL-delimited list output.
+@item --yes, --force
+Confirm @option{--mode replace} without prompting.
+@item --accessible
+Accessible mode; @pxref{Accessibility}.
+@item --socket @var{path}
+Use this socket instead of the @command{umpv} one; the player is then not
+shared with @command{umpv}.
+@item --launch-timeout @var{duration}
+ISO 8601 duration to wait for the launch lock and a new player's socket.
+Default @samp{PT5S}, at most @samp{PT60S}.
+@item --version
+Version, maintainer and project address.
+@item --absolute-time
+Accepted for consistency with other Spacecraft Software tools; Rendezvous
+never shows relative times.
+@end table
+
+@node Machine Output
+@chapter Machine output
+
+@cindex JSON output
+@cindex agent mode
+Standard output carries only data.  It is JSON when @option{--json} or
+@option{--format} is given, when @env{AI_AGENT} or @env{AGENT} is set to any
+non-empty value, when @env{CI} is set to a value other than @samp{0} or
+@samp{false}, or when standard output is not a terminal.  A JSON result is
+one document with a @code{metadata} object (tool, version, command,
+timestamp in UTC) and a @code{data} value.
+
+@cindex diagnostics
+Everything else goes to standard error.  For people, each line starts with
+@samp{[ERROR]}, @samp{[WARN]}, @samp{[OK]} or @samp{[INFO]}, and an error is
+followed by a @samp{hint:} line holding a command to run.  For programs, each
+line is one JSON object, either @code{@{"error": @dots{}@}} or
+@code{@{"diagnostic": @dots{}@}}.
+
+@cindex exit codes
+@multitable @columnfractions .1 .9
+@headitem Code @tab Meaning
+@item 0 @tab Success.
+@item 1 @tab Internal error (a bug).
+@item 2 @tab Usage error, invalid target, or @option{--mode replace} without confirmation.
+@item 3 @tab Nothing left to queue, or no player listening.
+@item 4 @tab The socket or lock is not a socket or file owned by the current user.
+@item 5 @tab The launch lock stayed held past the launch timeout.
+@item 6 @tab mpv is missing, or its socket never became ready.
+@item 7 @tab The connection to mpv failed or timed out.
+@end multitable
+
+@node Environment
+@chapter Environment
+
+@table @env
+@item MPV
+The mpv program and extra options, split like shell words.  Used only when
+@value{PROJECT} starts a player, as with @command{umpv}.
+@item RENDEZVOUS_SOCKET
+Same as @option{--socket}.
+@item UMPV_SOCKET_DIR
+@itemx XDG_RUNTIME_DIR
+@itemx HOME
+@itemx TMPDIR
+Where the shared socket lives; the first non-empty one wins.
+@item AI_AGENT
+@itemx AGENT
+@itemx CI
+Select machine output, no colour and no prompts.
+@item SPACECRAFT_A11Y
+Accessible mode when set to a value other than @samp{0} or @samp{false}.
+@item SPACECRAFT_THEME
+@code{steelbore}, @code{steelbore-high-contrast} or @code{steelbore-mono};
+any other value falls back to @code{steelbore}.
+@item NO_COLOR
+@itemx FORCE_COLOR
+Turn colour off or on.
+@end table
+
+@node Desktop Integration
+@chapter Desktop integration
+
+@cindex desktop entry
+The package installs @file{rendezvous.desktop}, an ``Open with'' entry
+named @samp{mpv (Rendezvous)} that accepts the same file types as mpv's own
+entry.  It runs:
+
+@example
+sh -c 'exec rendezvous --quiet queue add -- "$@@" >/dev/null' rendezvous %U
+@end example
+
+The redirect discards the JSON result, which would otherwise end up in the
+session log; @option{--quiet} keeps standard error to real errors.
+
+@node Accessibility
+@chapter Accessibility
+
+@cindex accessible mode
+@value{PROJECT} has no animation, spinner or full-screen interface.  Every
+diagnostic carries a text tag, so colour never carries meaning on its own.
+Accessible mode (@option{--accessible} or @env{SPACECRAFT_A11Y}) switches
+the tag colours to the high-contrast @code{steelbore-high-contrast} palette;
+@env{NO_COLOR} or @option{--no-color} removes colour entirely.
+
+@node Index
+@unnumbered Index
+
+@printindex cp
+
+@bye

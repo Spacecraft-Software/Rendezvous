@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: 2026 Mohamed Hammad <Mohamed.Hammad@SpacecraftSoftware.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# cargo-deny policy (Standard §3.3, §4.2, §24.2 — gating CI). Widen the
+# license list only as a dependency actually lands (`cargo deny list`).
+
+[graph]
+all-features = true
+
+[licenses]
+allow = [
+  "GPL-3.0-or-later",
+  "MIT",
+  "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
+  "Unicode-3.0",
+  "Unlicense",
+  # foldhash (via serde_json's preserve_order). FSF-free, GPL-compatible (§4.2).
+  "Zlib",
+]
+confidence-threshold = 0.9
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+
+[advisories]
+yanked = "deny"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
