@@ -20,8 +20,23 @@
       forAllSystems = nixpkgs.lib.genAttrs systems;
     in
     {
+      # Development builds use the working tree; packaging/default.nix on its
+      # own builds the release tarball.
       packages = forAllSystems (system: {
-        default = nixpkgs.legacyPackages.${system}.callPackage ./packaging/default.nix { };
+        default = nixpkgs.legacyPackages.${system}.callPackage ./packaging/default.nix {
+          src = nixpkgs.lib.cleanSourceWith {
+            src = ./.;
+            filter =
+              path: type:
+              !(builtins.elem (baseNameOf path) [
+                "target"
+                "result"
+                "PRD.md"
+                "PLAN.md"
+                "TODO.md"
+              ]);
+          };
+        };
       });
 
       checks = forAllSystems (system: {
@@ -46,6 +61,14 @@
               pkgs.reuse
               pkgs.mpv
               pkgs.desktop-file-utils
+              pkgs.cargo-cyclonedx
+              pkgs.hyperfine
+              pkgs.time
+              pkgs.texinfo
+              pkgs.gh
+              pkgs.jaq
+              pkgs.shellcheck
+              pkgs.git
               pkgs.nixfmt
             ];
           };

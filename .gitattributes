@@ -4,3 +4,9 @@
 # Steelbore Standard §6.5 — every text file is stored LF, whatever a
 # contributor's core.autocrlf says.
 * text=auto eol=lf
+
+# The release tarball (tools/release.sh, Standard §25.3) must not contain a
+# file that records the tarball's own hash, or the hash-fill commit would
+# change the archive it describes.
+/packaging export-ignore
+/doc/release export-ignore

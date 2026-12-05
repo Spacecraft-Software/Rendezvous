@@ -29,6 +29,8 @@ RENDEZVOUS_REQUIRE_MPV=1 cargo test           # unit + integration (real headles
 reuse lint
 cargo audit
 cargo deny check
+sh tools/budgets.sh                           # §22 budgets: fails on any exceeded ceiling
+shellcheck -s sh tools/release.sh tools/budgets.sh
 ```
 
 Without `RENDEZVOUS_REQUIRE_MPV`, the mpv-backed tests skip when mpv is absent.
@@ -50,6 +52,30 @@ CI always sets it, so a missing mpv fails the run.
 | `src/schema.rs` | Command table rendered as `schema` and `describe` |
 | `src/theme.rs` | The only place palette values appear |
 | `tests/cli.rs` | End-to-end tests; names carry requirement IDs |
+| `data/rendezvous.desktop` | The "Open with" entry (shipped in the release tarball) |
+| `doc/rendezvous.texi` | The manual (Info, HTML, PDF) |
+| `doc/release/<v>/SHA256SUMS` | Written by `tools/release.sh fill`; export-ignore |
+| `packaging/` | `default.nix`, `guix.scm` + generated `guix-crates.scm`, `PKGBUILD`; version and hashes come from `tools/release.sh fill`, never by hand; export-ignore |
+| `tools/release.sh` | `fill` / `verify` / `guix-crates` — the release kit |
+| `tools/budgets.sh` | The §22 budget gate (CI job `budgets`) |
+
+## Release
+
+Run inside `nix develop`. Planning documents never enter the tarball (they
+are not tracked here at all).
+
+```sh
+nix shell nixpkgs#guix -c sh tools/release.sh guix-crates   # whenever Cargo.lock changes (guix is not in the dev shell)
+sh tools/release.sh fill            # clean HEAD: tarball, SBOM, SHA256SUMS, packaging hashes
+# commit the fill (signed, via PR), tag the merged commit:  git tag -s vX.Y.Z -m 'Rendezvous X.Y.Z'
+sh tools/release.sh verify X.Y.Z    # pre-push: local signature + assets; CI repeats it on the pushed tag via GitHub
+gh release create vX.Y.Z target/release-assets/X.Y.Z/*
+```
+
+The tarball is reproducible because `packaging/` and `doc/release/` are
+export-ignore, `git archive` takes the tree with `--mtime` pinned to the last
+commit touching a shipped path, and gzip runs with `-n`: the hash-fill commit
+archives byte-identically to its parent.
 
 ## Invariants — do not break
 
@@ -91,7 +117,8 @@ Reference: the maintainer's Bravais workstation, queueing 10 local files.
 | Stripped release binary | 2 MiB | 1.37 MiB | 32% |
 | Peak resident memory | 8 MiB | 3.3 MiB | 59% |
 
-Measurement is manual for now (README tailoring register); CI automation is R-306.
+`tools/budgets.sh` measures every row and fails on an exceeded ceiling; CI runs
+it as the `budgets` job. Its ceilings are these; change both together.
 
 ## Requirements (Standard §20, Category C list)
 
@@ -114,7 +141,7 @@ Source: PRD v0.1 (Docs repo), maintainer decisions.
 | R-110 | Missing local targets shall be skipped with `[WARN]`; exit 3 when none remain; `--strict` fails on any | Visible failures | M | T `r110_*` | verified |
 | R-111 | `--mode` shall map to `append-play` / `insert-next(-play)` in order / `replace` | Placement control | E | T `commands::tests`, `r113_launch_then_join` | verified |
 | R-112 | Targets with control characters 0x00–0x08, 0x0B–0x0C, 0x0E–0x1F shall be rejected with exit 2 | Agent threat model | M | T `r112_*`, `target::tests` | verified |
-| R-113 | umpv and Rendezvous shall feed the same player in both directions | Coexistence | M | T `r113_umpv_joins_a_rendezvous_player` (one direction) | implemented |
+| R-113 | umpv and Rendezvous shall feed the same player in both directions | Coexistence | M | T `r113_umpv_joins_a_rendezvous_player`, `r113_rendezvous_joins_a_umpv_player` (runs where `umpv` is the plain script, e.g. the package check phase) | verified |
 | R-114 | A launch shall hold the lock until mpv has started its first entry or gone idle, bounded by `--launch-timeout`, never failing on that wait | A join in the start-up window would otherwise displace the launch targets (found in the Nix sandbox, 2026-12-04) | M | T `r113_launch_then_join` (asserts the tone is current right after an immediate join) | verified |
 | R-201 | Every CLI Standard §3 global flag shall be accepted | Uniform surface | M | I `cli.rs`, T `cli::tests` | verified |
 | R-202 | Output mode shall follow the §5 cascade with presence-based agent detection | Agent use | M | T `r202_*` | verified |
@@ -127,4 +154,10 @@ Source: PRD v0.1 (Docs repo), maintainer decisions.
 | R-209 | `--mode replace` shall need confirmation; `queue add` shall support `--dry-run` | No silent loss | M | T `r209_*`, smoke test | implemented |
 | R-210 | Accessible mode via `--accessible` / `SPACECRAFT_A11Y` shall select high contrast | Standard §18 | M | T `theme::tests` | implemented |
 | R-211 | `--version`/`--help` shall carry maintainer and URL; help shows ≥2 examples, one `--json` | Standard §15 | M | T `r203_*`, `cli::tests` | verified |
-| R-212 | `--verbose` shall report the resolved socket and its source | Debuggability | E | I `main.rs` | implemented |
+| R-212 | `--verbose` shall report the resolved socket and its source | Debuggability | E | T manual run 2026-12-04 (`SOCKET_RESOLVED` diagnostic) | verified |
+| R-301 | A desktop entry shall offer "Open with" for mpv's MIME types and keep stdout out of the session log | Desktop use | E | I `desktop-file-validate` (CI) | verified |
+| R-302 | The manual shall build to Info, HTML and PDF with zero warnings | Standard §8 | M | T `makeinfo`, `texi2any --html`, `texi2pdf` | verified |
+| R-303 | Nix, Guix and Arch package definitions shall carry the release version and tarball hash | Standard §5.5 | M | T `tools/release.sh verify` (release workflow) | implemented |
+| R-304 | Installation shall be verified from each package definition in a clean environment | Standard §25.3 | M | T per release | open |
+| R-305 | A release shall ship a reproducible tarball, an SBOM, SHA256SUMS and a signed tag | Standard §24.3, §25.3 | M | T `tools/release.sh verify` | implemented |
+| R-306 | The §22 budgets shall be measured in CI and fail when exceeded | Standard §22 | E | T `tools/budgets.sh` (CI `budgets`) | verified |

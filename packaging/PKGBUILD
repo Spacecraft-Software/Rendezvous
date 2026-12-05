@@ -1,0 +1,51 @@
+# SPDX-FileCopyrightText: 2026 Mohamed Hammad <Mohamed.Hammad@SpacecraftSoftware.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Maintainer: Mohamed Hammad <Mohamed.Hammad@SpacecraftSoftware.org>
+#
+# Arch Linux package for Rendezvous (Standard §5.5). pkgver and the source
+# checksum are written by tools/release.sh at the release and checked against
+# the tag by `release.sh verify` (CI: .github/workflows/release.yml); never
+# edit them by hand. The source is the deterministic release tarball, a
+# release asset of the signed tag, the same SHA-256 as doc/release/<v>/SHA256SUMS.
+# The Info manual is installed to /usr/share/info; pacman's texinfo hook
+# registers it with install-info (§8.6).
+
+pkgname=rendezvous
+pkgver=0.1.0 # tools/release.sh
+pkgrel=1
+pkgdesc="Join the running mpv or launch one: a single-instance mpv launcher beside umpv"
+arch=('x86_64' 'aarch64')
+url="https://Rendezvous.SpacecraftSoftware.org/"
+license=('GPL-3.0-or-later')
+depends=('gcc-libs' 'mpv')
+makedepends=('cargo' 'texinfo')
+checkdepends=('mpv') # the integration tests start a real, headless player
+source=("https://github.com/Spacecraft-Software/Rendezvous/releases/download/v$pkgver/$pkgname-$pkgver.tar.gz")
+sha256sums=('0000000000000000000000000000000000000000000000000000000000000000') # tools/release.sh
+
+prepare() {
+  cd "$pkgname-$pkgver"
+  cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+  # No build-host path in the binary (Standard §25.3).
+  export RUSTFLAGS="--remap-path-prefix=$PWD=$pkgname-$pkgver --remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo ${RUSTFLAGS:-}"
+  cargo build --frozen --release
+  makeinfo --no-split doc/rendezvous.texi -o rendezvous.info
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  RENDEZVOUS_REQUIRE_MPV=1 cargo test --frozen --release
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  install -Dm755 target/release/rendezvous "$pkgdir/usr/bin/rendezvous"
+  install -Dm644 data/rendezvous.desktop "$pkgdir/usr/share/applications/rendezvous.desktop"
+  install -Dm644 rendezvous.info "$pkgdir/usr/share/info/rendezvous.info"
+  install -Dm644 SKILL.md "$pkgdir/usr/share/doc/rendezvous/SKILL.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

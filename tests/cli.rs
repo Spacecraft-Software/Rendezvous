@@ -513,3 +513,56 @@ fn players_on_any(socket: &Path) -> usize {
 fn players_on_any(_socket: &Path) -> usize {
     1
 }
+
+/// The other half of R-113: a player started by **umpv** is joined by
+/// Rendezvous. Runs only where `umpv` is mpv's plain Python script (as in
+/// `mpv-unwrapped`, which the package's check phase uses), because only then
+/// can it be pointed at a headless player through `MPV`; a wrapped umpv (the
+/// NixOS `mpv` package) forces its own `MPV` and would open a window, so the
+/// test skips there rather than doing that.
+#[test]
+fn r113_rendezvous_joins_a_umpv_player() {
+    let Some(umpv) = on_path("umpv") else { return };
+    // Only the upstream Python script honours our `MPV`: its first line names
+    // a python interpreter. A shell wrapper (makeWrapper and the like) sets
+    // `MPV` itself, so anything else is skipped rather than run.
+    let upstream = std::fs::read(&umpv).is_ok_and(|bytes| {
+        let first = bytes.split(|&b| b == b'\n').next().unwrap_or_default();
+        first.starts_with(b"#!") && first.windows(6).any(|w| w == b"python")
+    });
+    if !upstream || !mpv_available() {
+        return;
+    }
+    let sb = Sandbox::new("umpv-first");
+    let status = Command::new(&umpv)
+        .arg(TONE)
+        .env("UMPV_SOCKET_DIR", &sb.dir)
+        .env("MPV", HEADLESS_MPV)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status()
+        .unwrap();
+    assert!(status.success());
+
+    // umpv returns as soon as it has spawned mpv; wait for the socket.
+    wait_until(|last| {
+        let s = stdout_json(&sb.run(&["player", "status", "--json"]));
+        *last = s["data"].to_string();
+        s["data"]["running"] == true
+    });
+
+    let a = sb.file("a.mkv");
+    let out = sb.run(&["queue", "add", "--json", "--", &a]);
+    assert_eq!(code(&out), 0, "{}", String::from_utf8_lossy(&out.stderr));
+    assert_eq!(stdout_json(&out)["data"]["player"], "joined");
+    let list = stdout_json(&sb.run(&["queue", "list", "--json", "--fields", "target"]));
+    let targets: Vec<&str> = list["data"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|r| r["target"].as_str().unwrap())
+        .collect();
+    assert_eq!(targets, [TONE, a.as_str()]);
+    assert_eq!(players_on_any(&sb.socket()), 1);
+}
