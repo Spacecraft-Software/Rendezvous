@@ -64,6 +64,18 @@ rendezvous player status --json              # is a player running, and where
 `rendezvous schema` lists every code, error code and diagnostic code;
 `rendezvous describe` is the capability manifest.
 
+## Installing
+
+Release v0.1.0 ships a reproducible source tarball, its CycloneDX SBOM and
+`SHA256SUMS` on the [release page](https://github.com/Spacecraft-Software/Rendezvous/releases/tag/v0.1.0).
+
+```sh
+nix profile install github:Spacecraft-Software/Rendezvous          # Nix (flake)
+nix-build -E 'let pkgs = import <nixpkgs> { }; in pkgs.callPackage ./packaging/default.nix { }'   # Nix, from a checkout
+makepkg -si                                                         # Arch, in packaging/
+guix build -f packaging/guix.scm                                    # Guix (not yet build-tested)
+```
+
 ## Building
 
 ```sh
