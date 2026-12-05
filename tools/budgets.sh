@@ -54,6 +54,12 @@ row() {
     printf '%s\t%s\t%s\t%s%%\t%s\n' "$1" "$2" "$3" "$margin" "$verdict"
 }
 
+# One unmeasured warm-up launch: mpv's first start on a fresh host builds its
+# fontconfig cache (about a second on a CI runner), a one-time cost that is
+# not the launch path's steady state.
+"$bin" queue add --json -- 'av://lavfi:sine=duration=1' > /dev/null
+pkill -f -- "--input-ipc-server=$work/.umpv" 2>/dev/null || true
+
 # Launch path: a fresh player each run, until playback starts.
 launch_max=0
 i=1

@@ -24,7 +24,7 @@
       # own builds the release tarball.
       packages = forAllSystems (system: {
         default = nixpkgs.legacyPackages.${system}.callPackage ./packaging/default.nix {
-          src = nixpkgs.lib.cleanSourceWith {
+          localSrc = nixpkgs.lib.cleanSourceWith {
             src = ./.;
             filter =
               path: type:

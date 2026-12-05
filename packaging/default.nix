@@ -6,7 +6,8 @@
 #   nix-build -E 'let pkgs = import <nixpkgs> { }; in pkgs.callPackage ./packaging/default.nix { }'
 # `version` and `hash` are written by tools/release.sh and checked against the
 # tag by `release.sh verify` — never edit them by hand. The flake passes the working
-# tree as `src` for development builds instead.
+# tree as `localSrc` for development builds instead. (Not `src`: callPackage
+# fills any argument it finds in nixpkgs, and `pkgs.src` is a throwing alias.)
 #
 # The check phase runs the full test suite against a real, headless mpv;
 # RENDEZVOUS_REQUIRE_MPV makes a missing mpv a failure rather than a skip.
@@ -17,7 +18,7 @@
   fetchurl,
   mpv-unwrapped,
   texinfo,
-  src ? null,
+  localSrc ? null,
 }:
 
 let
@@ -31,7 +32,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
   pname = "rendezvous";
   inherit version;
 
-  src = if src == null then release else src;
+  src = if localSrc == null then release else localSrc;
 
   # The tarball ships Cargo.lock unchanged, so the checkout's copy matches it.
   cargoLock.lockFile = ../Cargo.lock;
