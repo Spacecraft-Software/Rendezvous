@@ -73,9 +73,12 @@ hyperfine -N --warmup 3 --runs 50 --export-json "$work/join.json" \
 # hyperfine 2.x: one record per run under .measurements (1.x had .times).
 join_p95_us=$(jaq -r '[.results[0].measurements[].time_wall_clock.value] | sort | .[(length * 0.95 | floor)] * 1000000 | floor' "$work/join.json")
 
-# Peak RSS of the reference workload itself: queueing the 10 files.
+# Peak RSS of the reference workload itself: queueing the 10 files. The
+# command's own status is checked, so a failed run never yields a reading.
 # shellcheck disable=SC2086 # $targets is a deliberate word list
-rss=$(command time -f '%M' "$bin" queue add --json -- $targets 2>&1 > /dev/null | tail -n 1)
+command time -f '%M' -o "$work/rss" "$bin" queue add --json -- $targets > /dev/null \
+    || { printf '[ERROR] the RSS workload failed\n' >&2; exit 1; }
+rss=$(tail -n 1 "$work/rss")
 size=$(wc -c < "$bin")
 
 printf 'resource\tmeasured\tceiling\tmargin\tverdict\n'

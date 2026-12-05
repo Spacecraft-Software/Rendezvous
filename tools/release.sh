@@ -193,9 +193,10 @@ cmd_verify() {
     fi
     info "guix-crates.scm matches Cargo.lock ($(wc -l < "$tmp/locked") crates)"
 
-    # The tag signature (§6.3): checked locally when this host can (the
-    # maintainer's pre-push run), and as GitHub reports it once the tag is
-    # pushed (CI). At least one must succeed.
+    # The tag signature (§6.3). Before the push, `git verify-tag` is the only
+    # check available. Once the tag is on GitHub, §6.3 requires it to show
+    # "Verified" there, so GitHub's verdict is then mandatory even when the
+    # local check passed (a key not registered as a GitHub signing key fails).
     signed=no
     if git verify-tag "$tag" > /dev/null 2>&1; then
         signed=local
