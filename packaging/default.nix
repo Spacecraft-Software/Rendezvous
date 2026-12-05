@@ -1,11 +1,11 @@
 # SPDX-FileCopyrightText: 2026 Mohamed Hammad <Mohamed.Hammad@SpacecraftSoftware.org>
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# Rendezvous package (Standard §5.5). On its own (`nix-build` or
-# `callPackage ./packaging/default.nix { }`) it builds the deterministic
-# release tarball, a release asset of the signed tag; `version` and `hash`
-# are written by tools/release.sh and checked against the tag by
-# `release.sh verify` — never edit them by hand. The flake passes the working
+# Rendezvous package (Standard §5.5). On its own it builds the deterministic
+# release tarball, a release asset of the signed tag:
+#   nix-build -E 'let pkgs = import <nixpkgs> { }; in pkgs.callPackage ./packaging/default.nix { }'
+# `version` and `hash` are written by tools/release.sh and checked against the
+# tag by `release.sh verify` — never edit them by hand. The flake passes the working
 # tree as `src` for development builds instead.
 #
 # The check phase runs the full test suite against a real, headless mpv;

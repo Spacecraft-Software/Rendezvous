@@ -65,10 +65,10 @@ Run inside `nix develop`. Planning documents never enter the tarball (they
 are not tracked here at all).
 
 ```sh
-sh tools/release.sh guix-crates     # whenever Cargo.lock changes
+nix shell nixpkgs#guix -c sh tools/release.sh guix-crates   # whenever Cargo.lock changes (guix is not in the dev shell)
 sh tools/release.sh fill            # clean HEAD: tarball, SBOM, SHA256SUMS, packaging hashes
 # commit the fill (signed, via PR), tag the merged commit:  git tag -s vX.Y.Z -m 'Rendezvous X.Y.Z'
-sh tools/release.sh verify X.Y.Z    # pre-push; CI repeats it on the pushed tag
+sh tools/release.sh verify X.Y.Z    # pre-push: local signature + assets; CI repeats it on the pushed tag via GitHub
 gh release create vX.Y.Z target/release-assets/X.Y.Z/*
 ```
 

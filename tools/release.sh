@@ -23,7 +23,10 @@
 #
 #   sh tools/release.sh guix-crates
 #       Regenerates packaging/guix-crates.scm from Cargo.lock. Run whenever
-#       the lockfile changes; `verify` fails while they disagree.
+#       the lockfile changes; `verify` fails while they disagree. Needs
+#       `guix` on PATH, which the dev shell does not carry; no daemon is
+#       needed to import:
+#           nix shell nixpkgs#guix -c sh tools/release.sh guix-crates
 #
 # Why the tarball can carry its own hash: packaging/ and doc/release/ are
 # export-ignore (.gitattributes), the archive is taken from a TREE (no pax
@@ -61,8 +64,37 @@ make_tarball() {
     # doc/release/ never reach the archive, so a hash-fill commit leaves it
     # unchanged.
     ct=$(git log -1 --format=%ct "$ref" -- . ':(exclude)packaging' ':(exclude)doc/release')
-    git archive --format=tar --prefix="$NAME-$v/" --mtime="@$ct" "$ref^{tree}" \
-        | gzip -n -9 > "$dest"
+    [ -n "$ct" ] || die "no commit touches a shipped path at $ref" 1
+    # Archive to a file first: in a pipeline, a failed `git archive` (an old
+    # git without --mtime, say) would still leave gzip a successful empty
+    # input, and we would hash that.
+    tar="$dest.tar"
+    git archive --format=tar --prefix="$NAME-$v/" --mtime="@$ct" "$ref^{tree}" > "$tar" \
+        || die "git archive failed at $ref (needs git >= 2.42 for --mtime; use nix develop)" 1
+    [ -s "$tar" ] || die "git archive produced an empty archive at $ref" 1
+    gzip -n -9 < "$tar" > "$dest"
+    rm -f "$tar"
+}
+
+# "name version nix32" for every registry crate in a Cargo.lock on stdin.
+locked_crates() {
+    awk '
+        /^\[\[package\]\]/ { name = ""; version = ""; source = ""; sum = "" }
+        /^name = /     { gsub(/"/, "", $3); name = $3 }
+        /^version = /  { gsub(/"/, "", $3); version = $3 }
+        /^source = "registry\+/ { source = 1 }
+        /^checksum = / { gsub(/"/, "", $3); sum = $3; if (source) print name, version, sum }
+    ' | while read -r n ver hex; do
+        printf '%s %s %s\n' "$n" "$ver" "$(nix hash convert --hash-algo sha256 --to nix32 "$hex")"
+    done | sort
+}
+
+# "name version nix32" for every crate-source in a guix-crates.scm on stdin.
+guix_crates() {
+    tr -s ' \n' ' ' \
+        | grep -o '(crate-source "[^"]*" "[^"]*" "[^"]*")' \
+        | sed 's/(crate-source "\([^"]*\)" "\([^"]*\)" "\([^"]*\)")/\1 \2 \3/' \
+        | sort
 }
 
 sha256_of() {
@@ -141,18 +173,43 @@ cmd_verify() {
     git show "$tag:packaging/default.nix" | grep -q "version = \"$v\";" || die "default.nix version differs" 1
     info "package definitions carry $v and the tarball hash"
 
-    # Every registry crate in Cargo.lock has a Guix source.
-    locked=$(git show "$tag:Cargo.lock" | grep -c '^source = "registry+')
-    vendored=$(git show "$tag:packaging/guix-crates.scm" | grep -c '(crate-source ')
-    [ "$locked" = "$vendored" ] || die "guix-crates.scm has $vendored crates; Cargo.lock has $locked" 1
+    # The SBOM is listed beside the tarball, and when the assets are at hand
+    # (the maintainer's pre-push run, after fill) every one matches.
+    git show "$tag:$sums" | grep -q "  $NAME-$v.cdx.json\$" || die "SHA256SUMS does not list the SBOM" 1
+    assets="target/release-assets/$v"
+    if [ -d "$assets" ]; then
+        git show "$tag:$sums" > "$tmp/SHA256SUMS"
+        (cd "$assets" && sha256sum --quiet -c "$tmp/SHA256SUMS") || die "an asset in $assets differs from SHA256SUMS" 1
+        info "assets in $assets match SHA256SUMS"
+    fi
 
-    # The tag signature, as GitHub reports it (§6.3).
-    obj=$(gh api "repos/$REPO/git/ref/tags/$tag" --jq '.object.sha')
-    kind=$(gh api "repos/$REPO/git/ref/tags/$tag" --jq '.object.type')
-    [ "$kind" = "tag" ] || die "$tag is a lightweight tag; release tags are annotated and signed" 1
-    verified=$(gh api "repos/$REPO/git/tags/$obj" --jq '.verification.verified')
-    [ "$verified" = "true" ] || die "GitHub does not report $tag as verified" 1
-    info "$tag is signed and verified"
+    # Guix vendors exactly the crates Cargo.lock pins: same names, versions
+    # and checksums (Cargo's hex sha256 and Guix's nix32 hash the same file).
+    git show "$tag:Cargo.lock" | locked_crates > "$tmp/locked"
+    git show "$tag:packaging/guix-crates.scm" | guix_crates > "$tmp/guix"
+    if ! cmp -s "$tmp/locked" "$tmp/guix"; then
+        diff "$tmp/locked" "$tmp/guix" >&2 || true
+        die "packaging/guix-crates.scm disagrees with Cargo.lock; run: sh tools/release.sh guix-crates" 1
+    fi
+    info "guix-crates.scm matches Cargo.lock ($(wc -l < "$tmp/locked") crates)"
+
+    # The tag signature (§6.3): checked locally when this host can (the
+    # maintainer's pre-push run), and as GitHub reports it once the tag is
+    # pushed (CI). At least one must succeed.
+    signed=no
+    if git verify-tag "$tag" > /dev/null 2>&1; then
+        signed=local
+        info "$tag signature verifies locally"
+    fi
+    if obj=$(gh api "repos/$REPO/git/ref/tags/$tag" --jq '.object.sha' 2> /dev/null); then
+        kind=$(gh api "repos/$REPO/git/ref/tags/$tag" --jq '.object.type')
+        [ "$kind" = "tag" ] || die "$tag is a lightweight tag; release tags are annotated and signed" 1
+        verified=$(gh api "repos/$REPO/git/tags/$obj" --jq '.verification.verified')
+        [ "$verified" = "true" ] || die "GitHub does not report $tag as verified" 1
+        signed=github
+        info "GitHub reports $tag as verified"
+    fi
+    [ "$signed" != no ] || die "cannot verify the signature of $tag (not on GitHub yet, and git verify-tag failed)" 1
 }
 
 cmd_guix_crates() {

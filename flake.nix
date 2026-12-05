@@ -68,6 +68,7 @@
               pkgs.gh
               pkgs.jaq
               pkgs.shellcheck
+              pkgs.git
               pkgs.nixfmt
             ];
           };

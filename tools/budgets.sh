@@ -31,6 +31,8 @@ cleanup() {
 }
 trap cleanup EXIT
 
+# An inherited override would point every call at someone else's player.
+unset RENDEZVOUS_SOCKET
 export UMPV_SOCKET_DIR="$work"
 export MPV="mpv --no-config --vo=null --ao=null --force-window=no"
 i=1
@@ -71,7 +73,9 @@ hyperfine -N --warmup 3 --runs 50 --export-json "$work/join.json" \
 # hyperfine 2.x: one record per run under .measurements (1.x had .times).
 join_p95_us=$(jaq -r '[.results[0].measurements[].time_wall_clock.value] | sort | .[(length * 0.95 | floor)] * 1000000 | floor' "$work/join.json")
 
-rss=$(command time -f '%M' "$bin" describe --json 2>&1 > /dev/null | tail -n 1)
+# Peak RSS of the reference workload itself: queueing the 10 files.
+# shellcheck disable=SC2086 # $targets is a deliberate word list
+rss=$(command time -f '%M' "$bin" queue add --json -- $targets 2>&1 > /dev/null | tail -n 1)
 size=$(wc -c < "$bin")
 
 printf 'resource\tmeasured\tceiling\tmargin\tverdict\n'

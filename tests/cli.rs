@@ -523,8 +523,14 @@ fn players_on_any(_socket: &Path) -> usize {
 #[test]
 fn r113_rendezvous_joins_a_umpv_player() {
     let Some(umpv) = on_path("umpv") else { return };
-    let is_script = std::fs::read(&umpv).is_ok_and(|bytes| bytes.starts_with(b"#!"));
-    if !is_script || !mpv_available() {
+    // Only the upstream Python script honours our `MPV`: its first line names
+    // a python interpreter. A shell wrapper (makeWrapper and the like) sets
+    // `MPV` itself, so anything else is skipped rather than run.
+    let upstream = std::fs::read(&umpv).is_ok_and(|bytes| {
+        let first = bytes.split(|&b| b == b'\n').next().unwrap_or_default();
+        first.starts_with(b"#!") && first.windows(6).any(|w| w == b"python")
+    });
+    if !upstream || !mpv_available() {
         return;
     }
     let sb = Sandbox::new("umpv-first");
