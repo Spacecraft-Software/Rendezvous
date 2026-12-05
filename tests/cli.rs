@@ -246,7 +246,11 @@ fn r205_usage_errors_are_structured() {
     assert_eq!(err["code"], "INVALID_ARGUMENT");
     assert_eq!(err["exit_code"], 2);
     assert_eq!(err["hint"], "rendezvous queue add --help");
-    assert!(out.stdout.is_empty());
+    assert_eq!(
+        String::from_utf8_lossy(&out.stdout),
+        "",
+        "stdout must stay empty on failure"
+    );
 }
 
 #[test]
