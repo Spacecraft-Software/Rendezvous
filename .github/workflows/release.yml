@@ -1,0 +1,28 @@
+# SPDX-FileCopyrightText: 2026 Mohamed Hammad <Mohamed.Hammad@SpacecraftSoftware.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# On every pushed v* tag: re-make the release tarball from the tag's tree and
+# check it against doc/release/<v>/SHA256SUMS and the three package
+# definitions, and check GitHub reports the tag as signed (Standard §25.3,
+# §6.3). Uploading the assets stays the maintainer's act (tools/release.sh).
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: cachix/install-nix-action@v31
+      - name: Verify the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: nix develop -c sh tools/release.sh verify "${GITHUB_REF_NAME#v}"

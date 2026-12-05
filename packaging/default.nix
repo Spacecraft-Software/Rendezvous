@@ -1,40 +1,42 @@
 # SPDX-FileCopyrightText: 2026 Mohamed Hammad <Mohamed.Hammad@SpacecraftSoftware.org>
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# Rendezvous package (Standard §5.5). The check phase runs the full test
-# suite against a real, headless mpv; RENDEZVOUS_REQUIRE_MPV makes a missing
-# mpv a failure rather than a silent skip.
+# Rendezvous package (Standard §5.5). On its own (`nix-build` or
+# `callPackage ./packaging/default.nix { }`) it builds the deterministic
+# release tarball, a release asset of the signed tag; `version` and `hash`
+# are written by tools/release.sh and checked against the tag by
+# `release.sh verify` — never edit them by hand. The flake passes the working
+# tree as `src` for development builds instead.
+#
+# The check phase runs the full test suite against a real, headless mpv;
+# RENDEZVOUS_REQUIRE_MPV makes a missing mpv a failure rather than a skip.
+# Nix profiles index share/info themselves, so no install-info hook is needed.
 {
   lib,
   rustPlatform,
+  fetchurl,
   mpv-unwrapped,
   texinfo,
+  src ? null,
 }:
 
+let
+  version = "0.1.0"; # tools/release.sh
+  release = fetchurl {
+    url = "https://github.com/Spacecraft-Software/Rendezvous/releases/download/v${version}/rendezvous-${version}.tar.gz";
+    hash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="; # tools/release.sh
+  };
+in
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "rendezvous";
-  version = "0.1.0";
+  inherit version;
 
-  src = lib.cleanSourceWith {
-    src = ../.;
-    filter =
-      path: type:
-      let
-        base = baseNameOf path;
-      in
-      !(builtins.elem base [
-        "target"
-        "result"
-        "PRD.md"
-        "PLAN.md"
-        "TODO.md"
-      ]);
-  };
+  src = if src == null then release else src;
 
+  # The tarball ships Cargo.lock unchanged, so the checkout's copy matches it.
   cargoLock.lockFile = ../Cargo.lock;
 
-  # The Info manual (Standard §8). Nix profiles index share/info themselves,
-  # so no install-info hook is needed here (it is in guix.scm and PKGBUILD).
+  # The Info manual (Standard §8).
   nativeBuildInputs = [ texinfo ];
 
   nativeCheckInputs = [ mpv-unwrapped ];
@@ -43,7 +45,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
   postInstall = ''
     mkdir -p "$out/share/info"
     makeinfo --no-split doc/rendezvous.texi -o "$out/share/info/rendezvous.info"
-    install -Dm644 packaging/rendezvous.desktop "$out/share/applications/rendezvous.desktop"
+    install -Dm644 data/rendezvous.desktop "$out/share/applications/rendezvous.desktop"
     install -Dm644 SKILL.md "$out/share/doc/rendezvous/SKILL.md"
   '';
 
