@@ -21,7 +21,7 @@ depends=('gcc-libs' 'mpv')
 makedepends=('cargo' 'texinfo')
 checkdepends=('mpv') # the integration tests start a real, headless player
 source=("https://github.com/Spacecraft-Software/Rendezvous/releases/download/v$pkgver/$pkgname-$pkgver.tar.gz")
-sha256sums=('0000000000000000000000000000000000000000000000000000000000000000') # tools/release.sh
+sha256sums=('8d44673bade750b2cf3f4ba99a62d394511d9228fdab63f5b24431f8d6ce2093') # tools/release.sh
 
 prepare() {
   cd "$pkgname-$pkgver"

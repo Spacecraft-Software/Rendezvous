@@ -33,7 +33,7 @@
        (method url-fetch)
        (uri (string-append "https://github.com/Spacecraft-Software/Rendezvous/releases/download/v"
                            version "/rendezvous-" version ".tar.gz"))
-       (sha256 (base32 "0000000000000000000000000000000000000000000000000000")))) ; tools/release.sh
+       (sha256 (base32 "14r0rvbghca4nbsn7azx5291slclsdi9maab7z7v4l77mlxnfi4d")))) ; tools/release.sh
     (build-system cargo-build-system)
     (arguments
      (list #:install-source? #f
