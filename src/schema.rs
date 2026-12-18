@@ -418,7 +418,7 @@ pub(crate) fn describe(out: &Output) -> Result<(), AppError> {
         "explore_available": false,
         "mcp_available": false,
         "schema_command": "rendezvous schema",
-        "context_files": ["CLAUDE.md", "AGENTS.md", "SKILL.md", "CONTRIBUTING.md"],
+        "context_files": ["AGENTS.md", "SKILL.md", "CONTRIBUTING.md"],
         "environment": ["MPV", "RENDEZVOUS_SOCKET", "UMPV_SOCKET_DIR", "XDG_RUNTIME_DIR", "HOME", "TMPDIR", "SPACECRAFT_A11Y", "SPACECRAFT_THEME", "NO_COLOR", "FORCE_COLOR"],
         "profile": {
             "output": out.format.as_str(),
