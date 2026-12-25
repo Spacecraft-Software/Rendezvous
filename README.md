@@ -72,8 +72,8 @@ Shell completions for Bash, zsh, fish, Nushell, PowerShell and Elvish are in
 
 ## Installing
 
-Release v0.1.1 ships a reproducible source tarball, its CycloneDX SBOM and
-`SHA256SUMS` on the [release page](https://github.com/Spacecraft-Software/Rendezvous/releases/tag/v0.1.1).
+Release v0.2.0 ships a reproducible source tarball, its CycloneDX SBOM and
+`SHA256SUMS` on the [release page](https://github.com/Spacecraft-Software/Rendezvous/releases/tag/v0.2.0).
 
 ```sh
 nix profile install github:Spacecraft-Software/Rendezvous          # Nix (flake)
