@@ -41,18 +41,20 @@ CI always sets it, so a missing mpv fails the run.
 | Path | Role |
 |---|---|
 | `src/main.rs` | Parse, resolve output, dispatch, panic → `INTERNAL_ERROR` |
-| `src/cli.rs` | clap tree: CLI Standard global flags, `queue add/list`, `player status`, `schema`, `describe` |
+| `src/cli.rs` | clap tree: CLI Standard global flags, `queue add/list/remove/clear`, `player status/quit`, `schema`, `describe`; the completions test |
 | `src/output.rs` | §5 output cascade, envelope, `[TAG]` / JSON diagnostics, YAML/CSV/JSONL |
 | `src/error.rs` | `AppError`, the `error.code` vocabulary and exit codes |
 | `src/socket.rs` | umpv socket rule; owner/type check |
 | `src/target.rs` | URL rule, control-character rejection, absolute paths |
 | `src/ipc.rs` | Pipelined mpv JSON IPC client |
 | `src/launch.rs` | Probe, launch lock, stale-socket removal, mpv spawn |
-| `src/commands.rs` | `queue add`, `queue list`, `player status`, `--version` |
+| `src/commands.rs` | `queue add`, `queue list`, `player status`, `--version`; the shared `confirm` |
+| `src/control.rs` | The destructive commands: `queue remove`, `queue clear`, `player quit` |
 | `src/schema.rs` | Command table rendered as `schema` and `describe` |
 | `src/theme.rs` | The only place palette values appear |
 | `tests/cli.rs` | End-to-end tests; names carry requirement IDs |
 | `data/rendezvous.desktop` | The "Open with" entry (shipped in the release tarball) |
+| `data/completions/` | Generated shell completions; `RENDEZVOUS_UPDATE_COMPLETIONS=1 cargo test completions` after any CLI change, or the test fails |
 | `doc/rendezvous.texi` | The manual (Info, HTML, PDF) |
 | `doc/release/<v>/SHA256SUMS` | Written by `tools/release.sh fill`; export-ignore |
 | `packaging/` | `default.nix`, `guix.scm` + generated `guix-crates.scm`, `PKGBUILD`; version and hashes come from `tools/release.sh fill`, never by hand; export-ignore |
@@ -161,6 +163,9 @@ Source: PRD v0.1 (Docs repo), maintainer decisions.
 | R-304 | Installation shall be verified from each package definition in a clean environment | Standard §25.3 | M | T v0.1.0, 2026-12-05: Nix — `default.nix` standalone from the release asset, 48 tests, installed tree checked; Arch — `makepkg` in a clean `archlinux` container (source validated, 48 tests, `pacman -U`, `rendezvous --version`; see note). v0.1.1, 2026-12-25: Guix — `guix build -f packaging/guix.scm` in the daemon's isolated build environment from the release tarball (50 crate inputs, 48 tests, installed tree with binary, manual, desktop entry and licenses; `rendezvous --version` reports 0.1.1) | verified |
 | R-305 | A release shall ship a reproducible tarball, an SBOM, SHA256SUMS and a signed tag | Standard §24.3, §25.3 | M | T release workflow run 47513753864; GitHub release v0.1.0 (tarball, CycloneDX SBOM, SHA256SUMS); tag signed and Verified | verified |
 | R-306 | The §22 budgets shall be measured in CI and fail when exceeded | Standard §22 | E | T `tools/budgets.sh` (CI `budgets`) | verified |
+| R-401 | `player quit` shall need confirmation (`--yes` or an interactive "y"), honour `--dry-run`, and succeed when no player runs | CLI Standard destructive-action rules | M | T `r401_*` | verified |
+| R-402 | `queue remove <index>` and `queue clear` shall carry the same safeguards; removal re-finds entries by mpv id | CLI Standard destructive-action rules | M | T `r402_*` | verified |
+| R-403 | Shell completions shall ship for Bash, Nushell, PowerShell and Ion, generated from the CLI and checked for staleness | CLI Standard shell compatibility | E | T `cli::completions`; Bash, Nushell and PowerShell smoke-tested, zsh, fish and Elvish generated too. Ion: no generator, and Ion appears to have no programmable completion; awaiting the maintainer's decision | open |
 
 **R-304 notes.** The Arch container is rootless podman with one UID
 mapped, so `makepkg`'s refusal to run as root was patched out *inside the

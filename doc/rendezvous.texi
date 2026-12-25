@@ -122,7 +122,9 @@ instant can still start two players.
 @menu
 * Queueing::            @code{queue add} and the shorthand.
 * Listing::             @code{queue list}.
+* Removing::            @code{queue remove} and @code{queue clear}.
 * Status::              @code{player status}.
+* Quitting::            @code{player quit}.
 * Self-description::    @code{schema} and @code{describe}.
 * Global Options::      Options every command accepts.
 @end menu
@@ -177,6 +179,38 @@ when mpv knows one.  With @option{--print0} only the targets are printed,
 each followed by a NUL byte, for @command{xargs -0}.  Exits 3 when no player
 is listening.
 
+@node Removing
+@section Removing entries
+
+@cindex queue remove
+@cindex queue clear
+@example
+rendezvous queue remove @var{index}@dots{}
+rendezvous queue clear
+@end example
+
+@code{queue remove} deletes the entries at the given 0-based indices, as
+@code{queue list} numbers them.  An index past the end fails (exit 3)
+before anything changes.  @value{PROJECT} remembers each chosen entry by
+mpv's entry id and finds it again just before removing it, so an entry
+that moved while you answered the prompt is still the one removed, and one
+that is gone is reported as skipped.
+
+@code{queue clear} deletes every entry except the one playing, which is
+what mpv's @code{playlist-clear} does; use @code{player quit} to stop
+playback as well.  With nothing to clear it succeeds without asking.
+
+Both are destructive: they need @option{--yes}, or a @samp{y} at the
+prompt when run interactively.  Without a terminal and without
+@option{--yes} they exit 2 and change nothing.  @option{--dry-run} lists
+the entries that would go.
+
+@example
+rendezvous queue remove --dry-run 1 2
+rendezvous queue remove --yes 3
+rendezvous queue clear --yes --json
+@end example
+
 @node Status
 @section Player status
 
@@ -189,6 +223,20 @@ Reports whether a player is running, the socket and where its path came
 from, whether it is shared with @command{umpv}, the socket state
 (@samp{absent}, @samp{listening} or @samp{stale}), and for a running player
 its process id, mpv version, playlist length and current entry.
+
+@node Quitting
+@section Quitting the player
+
+@cindex player quit
+@example
+rendezvous player quit
+@end example
+
+Asks the player to quit and waits, up to @option{--launch-timeout}, until
+its socket stops answering; a player that is still there then is reported
+as a timeout (exit 7).  The playlist is lost, so this needs @option{--yes}
+or a @samp{y} at the prompt.  When no player is running it succeeds and
+says so, so scripts can call it unconditionally.
 
 @node Self-description
 @section Self-description
@@ -317,6 +365,16 @@ sh -c 'exec rendezvous --quiet queue add -- "$@@" >/dev/null' rendezvous %U
 
 The redirect discards the JSON result, which would otherwise end up in the
 session log; @option{--quiet} keeps standard error to real errors.
+
+@cindex shell completions
+The packages also install shell completions, generated from the command
+definition: Bash (@file{share/bash-completion/completions}), zsh
+(@file{share/zsh/site-functions}), fish
+(@file{share/fish/vendor_completions.d}) and Nushell
+(@file{share/nushell/vendor/autoload}) pick them up on their own.  The
+PowerShell and Elvish scripts go to @file{share/rendezvous/completions};
+dot-source @file{_rendezvous.ps1} from your PowerShell profile, or
+@code{use} @file{rendezvous.elv} from @file{rc.elv}.
 
 @node Accessibility
 @chapter Accessibility

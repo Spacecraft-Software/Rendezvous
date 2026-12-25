@@ -53,7 +53,20 @@
                      (invoke "makeinfo" "--no-split" "doc/rendezvous.texi"
                              "-o" (string-append info "/rendezvous.info"))
                      (install-file "data/rendezvous.desktop" apps)
-                     (install-file "SKILL.md" doc)))))))
+                     (install-file "SKILL.md" doc)
+                     ;; Shell completions, generated from the CLI by a test.
+                     (for-each
+                      (lambda (pair)
+                        (let ((dest (string-append out "/share/" (cdr pair))))
+                          (mkdir-p (dirname dest))
+                          (copy-file (string-append "data/completions/" (car pair))
+                                     dest)))
+                      '(("rendezvous.bash" . "bash-completion/completions/rendezvous")
+                        ("_rendezvous" . "zsh/site-functions/_rendezvous")
+                        ("rendezvous.fish" . "fish/vendor_completions.d/rendezvous.fish")
+                        ("rendezvous.nu" . "nushell/vendor/autoload/rendezvous.nu")
+                        ("_rendezvous.ps1" . "rendezvous/completions/_rendezvous.ps1")
+                        ("rendezvous.elv" . "rendezvous/completions/rendezvous.elv")))))))))
     (inputs rendezvous-cargo-inputs)
     (native-inputs (list mpv texinfo))
     (propagated-inputs (list mpv))

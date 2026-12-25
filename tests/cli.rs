@@ -566,3 +566,125 @@ fn r113_rendezvous_joins_a_umpv_player() {
     assert_eq!(targets, [TONE, a.as_str()]);
     assert_eq!(players_on_any(&sb.socket()), 1);
 }
+
+// ---- Destructive commands (M4) ---------------------------------------------
+
+/// Starts a headless player on `TONE` with `extra` files queued behind it.
+fn player_with(sb: &Sandbox, extra: &[&str]) -> Vec<String> {
+    let first = sb.run(&["queue", "add", "--json", "--", TONE]);
+    assert_eq!(
+        code(&first),
+        0,
+        "{}",
+        String::from_utf8_lossy(&first.stderr)
+    );
+    let files: Vec<String> = extra.iter().map(|n| sb.file(n)).collect();
+    if !files.is_empty() {
+        let mut args = vec!["queue", "add", "--json", "--"];
+        args.extend(files.iter().map(String::as_str));
+        assert_eq!(code(&sb.run(&args)), 0);
+    }
+    files
+}
+
+fn queued_targets(sb: &Sandbox) -> Vec<String> {
+    let list = stdout_json(&sb.run(&["queue", "list", "--json"]));
+    list["data"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|r| r["target"].as_str().unwrap().to_owned())
+        .collect()
+}
+
+#[test]
+fn r402_remove_by_index_with_safeguards() {
+    if !mpv_available() {
+        return;
+    }
+    let sb = Sandbox::new("remove");
+    let files = player_with(&sb, &["a.mkv", "b.mkv", "c.mkv"]);
+
+    // Not a terminal and no --yes: refused, nothing removed, runnable hint.
+    let refused = sb.run(&["queue", "remove", "--json", "2"]);
+    assert_eq!(code(&refused), 2);
+    let err = stderr_error(&refused);
+    assert_eq!(err["code"], "MISSING_ARGUMENT");
+    assert!(err["hint"].as_str().unwrap().contains("--yes"), "{err}");
+    assert_eq!(queued_targets(&sb).len(), 4);
+
+    // Out of range: NOT_FOUND before anything happens.
+    let range = sb.run(&["queue", "remove", "--yes", "--json", "9"]);
+    assert_eq!(code(&range), 3);
+    assert_eq!(stderr_error(&range)["code"], "NOT_FOUND");
+
+    let dry = stdout_json(&sb.run(&["queue", "remove", "--dry-run", "--json", "1", "3"]));
+    assert_eq!(dry["data"]["action"], "would_remove");
+    assert_eq!(dry["data"]["entries"].as_array().unwrap().len(), 2);
+    assert_eq!(queued_targets(&sb).len(), 4);
+
+    let done = sb.run(&["queue", "remove", "--yes", "--json", "3", "1"]);
+    assert_eq!(code(&done), 0, "{}", String::from_utf8_lossy(&done.stderr));
+    let data = &stdout_json(&done)["data"];
+    assert_eq!(data["removed"], 2);
+    let removed: Vec<&str> = data["entries"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|e| e["target"].as_str().unwrap())
+        .collect();
+    assert_eq!(removed, [files[0].as_str(), files[2].as_str()]);
+    assert_eq!(queued_targets(&sb), [TONE, files[1].as_str()]);
+}
+
+#[test]
+fn r402_clear_keeps_the_playing_entry() {
+    if !mpv_available() {
+        return;
+    }
+    let sb = Sandbox::new("clear");
+    player_with(&sb, &["a.mkv", "b.mkv"]);
+
+    assert_eq!(code(&sb.run(&["queue", "clear", "--json"])), 2);
+    let dry = stdout_json(&sb.run(&["queue", "clear", "--dry-run", "--json"]));
+    assert_eq!(dry["data"]["action"], "would_clear");
+    assert_eq!(dry["data"]["kept"]["target"], TONE);
+
+    let done = stdout_json(&sb.run(&["queue", "clear", "--yes", "--json"]));
+    assert_eq!(done["data"]["action"], "cleared");
+    assert_eq!(done["data"]["removed"], 2);
+    assert_eq!(queued_targets(&sb), [TONE]);
+
+    // Nothing left to clear: succeeds without asking.
+    let again = stdout_json(&sb.run(&["queue", "clear", "--json"]));
+    assert_eq!(again["data"]["action"], "nothing_to_clear");
+}
+
+#[test]
+fn r401_quit_with_safeguards() {
+    if !mpv_available() {
+        return;
+    }
+    let sb = Sandbox::new("quit");
+    player_with(&sb, &["a.mkv"]);
+
+    let refused = sb.run(&["player", "quit", "--json"]);
+    assert_eq!(code(&refused), 2);
+    assert_eq!(stderr_error(&refused)["code"], "MISSING_ARGUMENT");
+
+    let dry = stdout_json(&sb.run(&["player", "quit", "--dry-run", "--json"]));
+    assert_eq!(dry["data"]["action"], "would_quit");
+    assert_eq!(dry["data"]["playlist_count"], 2);
+    assert!(dry["data"]["pid"].is_u64());
+
+    let done = sb.run(&["player", "quit", "--yes", "--json"]);
+    assert_eq!(code(&done), 0, "{}", String::from_utf8_lossy(&done.stderr));
+    assert_eq!(stdout_json(&done)["data"]["action"], "quit");
+    let status = stdout_json(&sb.run(&["player", "status", "--json"]));
+    assert_eq!(status["data"]["running"], false);
+
+    // Idempotent: no player is not an error.
+    let again = sb.run(&["player", "quit", "--json"]);
+    assert_eq!(code(&again), 0);
+    assert_eq!(stdout_json(&again)["data"]["action"], "not_running");
+}

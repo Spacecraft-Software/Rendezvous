@@ -322,20 +322,38 @@ const fn plural(n: usize) -> &'static str {
 
 /// Asks before `--mode replace` discards a live playlist.
 fn confirm_replace(ctx: &Ctx<'_>) -> Result<(), AppError> {
+    confirm(
+        ctx,
+        "`--mode replace` discards the running player's playlist and needs confirmation",
+        "discard the running player's playlist?",
+        "playlist replacement declined",
+        with_flag(&ctx.out.command, "--mode append"),
+    )
+}
+
+/// Gets consent for a destructive action: `--yes`, or an interactive "y".
+///
+/// Without a terminal (agents, CI, pipes) and without `--yes`, fails with
+/// `MISSING_ARGUMENT` and a hint that adds `--yes`; never prompts there.
+pub(crate) fn confirm(
+    ctx: &Ctx<'_>,
+    needs: &str,
+    question: &str,
+    declined: &str,
+    decline_hint: String,
+) -> Result<(), AppError> {
     if ctx.yes {
         return Ok(());
     }
-    let hint = with_flag(&ctx.out.command, "--yes");
     if !ctx.out.interactive {
         return Err(AppError::new(
             ErrorCode::MissingArgument,
-            "`--mode replace` discards the running player's playlist and needs confirmation",
-            hint,
+            needs,
+            with_flag(&ctx.out.command, "--yes"),
         ));
     }
     let mut err = io::stderr().lock();
-    let _shown = write!(err, "[WARN] discard the running player's playlist? [y/N] ")
-        .and_then(|()| err.flush());
+    let _shown = write!(err, "[WARN] {question} [y/N] ").and_then(|()| err.flush());
     drop(err);
     let mut answer = String::new();
     let _read = io::stdin().lock().read_line(&mut answer);
@@ -344,8 +362,8 @@ fn confirm_replace(ctx: &Ctx<'_>) -> Result<(), AppError> {
     } else {
         Err(AppError::new(
             ErrorCode::MissingArgument,
-            "playlist replacement declined",
-            with_flag(&ctx.out.command, "--mode append"),
+            declined,
+            decline_hint,
         ))
     }
 }
@@ -366,9 +384,9 @@ fn with_flag(command: &str, flag: &str) -> String {
     }
 }
 
-/// `queue list`.
-pub(crate) fn queue_list(ctx: &Ctx<'_>) -> Result<(), AppError> {
-    let mut client = launch::probe(&ctx.sock)?.ok_or_else(|| not_running(&ctx.sock))?;
+/// The playlist as `queue list` records: index, target, title, current,
+/// playing and mpv's entry id.
+pub(crate) fn playlist_records(client: &mut Client) -> Result<Vec<Value>, AppError> {
     let playlist = client
         .property("playlist")?
         .unwrap_or(Value::Array(Vec::new()));
@@ -410,6 +428,13 @@ pub(crate) fn queue_list(ctx: &Ctx<'_>) -> Result<(), AppError> {
             Value::Object(r)
         })
         .collect();
+    Ok(records)
+}
+
+/// `queue list`.
+pub(crate) fn queue_list(ctx: &Ctx<'_>) -> Result<(), AppError> {
+    let mut client = launch::probe(&ctx.sock)?.ok_or_else(|| not_running(&ctx.sock))?;
+    let records = playlist_records(&mut client)?;
     let print0 = ctx.out.print0;
     ctx.out.data(Value::Array(records), move |data, w| {
         for r in data.as_array().map(Vec::as_slice).unwrap_or_default() {
@@ -486,7 +511,7 @@ pub(crate) fn player_status(ctx: &Ctx<'_>) -> Result<(), AppError> {
     })
 }
 
-fn not_running(sock: &SocketPath) -> AppError {
+pub(crate) fn not_running(sock: &SocketPath) -> AppError {
     AppError::new(
         ErrorCode::NotFound,
         format!("no player is listening on `{}`", sock.display()),

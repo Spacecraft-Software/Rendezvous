@@ -10,6 +10,20 @@ The `--json` output, exit codes and error codes follow the CLI Standard's
 compatibility rules: a breaking change needs a major version and a
 deprecation period.
 
+## Unreleased
+
+### Added
+
+- `queue remove <index>...` and `queue clear` (keeps the playing entry).
+  Destructive: they need `--yes`, or "y" at a terminal prompt, and honor
+  `--dry-run`. Removal finds each entry again by mpv's entry id, so a
+  playlist that changed during the prompt never loses the wrong entry.
+- `player quit`, with the same safeguards; it waits until the socket stops
+  answering, and succeeds when no player is running.
+- Shell completions for Bash, zsh, fish, Nushell, PowerShell and Elvish in
+  `data/completions/`, generated from the CLI definition and installed by
+  the Nix, Guix and Arch packages.
+
 ## v0.1.1 — 2026-12-25
 
 Security fix.

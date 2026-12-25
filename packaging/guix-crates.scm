@@ -37,6 +37,14 @@
   (crate-source "clap_builder" "4.6.10"
                 "141m6d4mgr6rn7bkiv146b6ffqs4vy4a77z0hk6b7vzldv4rgvd0"))
 
+(define rust-clap-complete-4.6.12
+  (crate-source "clap_complete" "4.6.12"
+                "0j3q33q3kalkglzi94j4aiznjz3jq4cspl8l3ka1h07jhc1j0dba"))
+
+(define rust-clap-complete-nushell-4.6.3
+  (crate-source "clap_complete_nushell" "4.6.3"
+                "0c91i57qlh6r2k3ri5r0vpdgdqrq68m8ayxmykj5r1vcdsvcfwi5"))
+
 (define rust-clap-derive-4.6.9
   (crate-source "clap_derive" "4.6.9"
                 "1mqc10w212v411pm03kmaiabv71b51g95005qsl9r6wl3zqp9hdl"))
@@ -218,6 +226,8 @@
         rust-bitflags-2.13.2
         rust-clap-4.6.10
         rust-clap-builder-4.6.10
+        rust-clap-complete-4.6.12
+        rust-clap-complete-nushell-4.6.3
         rust-clap-derive-4.6.9
         rust-clap-lex-1.1.2
         rust-colorchoice-1.0.6

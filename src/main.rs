@@ -8,6 +8,7 @@
 
 mod cli;
 mod commands;
+mod control;
 mod error;
 mod ipc;
 mod launch;
@@ -152,9 +153,18 @@ fn dispatch(cli: &Cli, out: &Output, socket_from_flag: bool) -> Result<(), AppEr
         Some(Noun::Queue {
             verb: QueueVerb::List,
         }) => commands::queue_list(&ctx()?),
+        Some(Noun::Queue {
+            verb: QueueVerb::Remove { indices },
+        }) => control::queue_remove(&ctx()?, indices),
+        Some(Noun::Queue {
+            verb: QueueVerb::Clear,
+        }) => control::queue_clear(&ctx()?),
         Some(Noun::Player {
             verb: PlayerVerb::Status,
         }) => commands::player_status(&ctx()?),
+        Some(Noun::Player {
+            verb: PlayerVerb::Quit,
+        }) => control::player_quit(&ctx()?),
         None => commands::queue_add(&ctx()?, Mode::Append, false, &cli.targets),
     }
 }
@@ -225,7 +235,7 @@ fn help_hint(args: &[OsString]) -> String {
     let nouns = ["queue", "player", "schema", "describe"];
     if let Some(noun) = words.iter().find(|w| nouns.contains(&w.as_str())) {
         path.push(noun);
-        let verbs = ["add", "list", "status"];
+        let verbs = ["add", "list", "remove", "clear", "status", "quit"];
         if let Some(verb) = words.iter().find(|w| verbs.contains(&w.as_str())) {
             path.push(verb);
         }
