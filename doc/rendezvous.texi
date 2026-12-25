@@ -372,7 +372,9 @@ On Nix, the flake's @code{overlays.mpv-without-python} removes Python from
 mpv's closure for minimal images.  It replaces @command{umpv}, a Python
 script, with a small shell script that passes its arguments to
 @command{rendezvous}, so @command{umpv} and its desktop entry still work and
-feed the same player.  It also builds the @code{mpv} wrapper without
+feed the same player.  mpv is built without its PipeWire and OpenAL outputs,
+which bring in GStreamer and with it Python, and plays through PulseAudio or ALSA
+instead.  The overlay also builds the @code{mpv} wrapper without
 @command{yt-dlp}; mpv still uses a @command{yt-dlp} it finds on
 @env{PATH}.  The overlay rebuilds mpv from source, and @command{rendezvous}
 has to be installed beside it.
