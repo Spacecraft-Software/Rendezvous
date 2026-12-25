@@ -22,10 +22,10 @@
 }:
 
 let
-  version = "0.1.1"; # tools/release.sh
+  version = "0.2.0"; # tools/release.sh
   release = fetchurl {
     url = "https://github.com/Spacecraft-Software/Rendezvous/releases/download/v${version}/rendezvous-${version}.tar.gz";
-    hash = "sha256-m+7wZvbZ9ZT31ovnnTPOINJ8He4lWgJ1PE0coA5y/ow="; # tools/release.sh
+    hash = "sha256-7TZ0FBi9rpM9KUBhEhtM49EHJlI0UlSKXMZIesKK2TY="; # tools/release.sh
   };
 in
 rustPlatform.buildRustPackage (finalAttrs: {
