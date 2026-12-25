@@ -158,19 +158,19 @@ Source: PRD v0.1 (Docs repo), maintainer decisions.
 | R-301 | A desktop entry shall offer "Open with" for mpv's MIME types and keep stdout out of the session log | Desktop use | E | I `desktop-file-validate` (CI) | verified |
 | R-302 | The manual shall build to Info, HTML and PDF with zero warnings | Standard §8 | M | T `makeinfo`, `texi2any --html`, `texi2pdf` | verified |
 | R-303 | Nix, Guix and Arch package definitions shall carry the release version and tarball hash | Standard §5.5 | M | T `tools/release.sh verify`: release workflow run 47513753864 on v0.1.0 (tarball, three definitions, Guix crates, GitHub "Verified") | verified |
-| R-304 | Installation shall be verified from each package definition in a clean environment | Standard §25.3 | M | T v0.1.0, 2026-12-05: Nix — `default.nix` standalone from the release asset, 48 tests, installed tree checked; Arch — `makepkg` in a clean `archlinux` container (source validated, 48 tests, `pacman -U`, `rendezvous --version`; see note); Guix — definition evaluated with `guix repl` only, **not built** | open |
+| R-304 | Installation shall be verified from each package definition in a clean environment | Standard §25.3 | M | T v0.1.0, 2026-12-05: Nix — `default.nix` standalone from the release asset, 48 tests, installed tree checked; Arch — `makepkg` in a clean `archlinux` container (source validated, 48 tests, `pacman -U`, `rendezvous --version`; see note). v0.1.1, 2026-12-25: Guix — `guix build -f packaging/guix.scm` in the daemon's isolated build environment from the release tarball (50 crate inputs, 48 tests, installed tree with binary, manual, desktop entry and licenses; `rendezvous --version` reports 0.1.1) | verified |
 | R-305 | A release shall ship a reproducible tarball, an SBOM, SHA256SUMS and a signed tag | Standard §24.3, §25.3 | M | T release workflow run 47513753864; GitHub release v0.1.0 (tarball, CycloneDX SBOM, SHA256SUMS); tag signed and Verified | verified |
 | R-306 | The §22 budgets shall be measured in CI and fail when exceeded | Standard §22 | E | T `tools/budgets.sh` (CI `budgets`) | verified |
 
-**R-304 notes (v0.1.0).** The Arch container is rootless podman with one UID
+**R-304 notes.** The Arch container is rootless podman with one UID
 mapped, so `makepkg`'s refusal to run as root was patched out *inside the
 throwaway container*, and the official image's `NoExtract = usr/share/info/*`
 keeps the manual from being unpacked; `install-info` on the shipped manual,
 with the directory present, registers it under "Spacecraft Software". The
-recipe itself was unchanged. Guix is still open: a real `guix build` needs a
-root `guix-daemon` with `/gnu/store` and a Guix new enough for the
-`crate-source` model (a long `guix pull`), which the maintainer's host does
-not have yet.
+recipe itself was unchanged. Guix was built for v0.1.1 once Bravais enabled a
+root `guix-daemon`; the tarball was put into the store with `guix download`
+before the GitHub release existed, which is the same fixed-output input the
+release URL yields.
 
 ## Claude Code
 
