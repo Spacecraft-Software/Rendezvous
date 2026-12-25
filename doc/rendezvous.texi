@@ -122,6 +122,7 @@ instant can still start two players.
 @menu
 * Queueing::            @code{queue add} and the shorthand.
 * Listing::             @code{queue list}.
+* Exploring::           The interactive table, @option{-E}.
 * Removing::            @code{queue remove} and @code{queue clear}.
 * Status::              @code{player status}.
 * Quitting::            @code{player quit}.
@@ -178,6 +179,48 @@ entry or @samp{-}, and the target, separated by tabs, followed by the title
 when mpv knows one.  With @option{--print0} only the targets are printed,
 each followed by a NUL byte, for @command{xargs -0}.  Exits 3 when no player
 is listening.
+
+@node Exploring
+@section Exploring the queue interactively
+@cindex explore
+@cindex TUI
+@example
+rendezvous queue list -E
+@end example
+
+@option{-E} (or @option{--format explore}) opens a full-screen table over
+the same data @option{--json} prints.  Arrow keys and Vim keys work side by
+side:
+
+@table @asis
+@item @kbd{Up} @kbd{Down}, @kbd{k} @kbd{j}
+Move.  @kbd{PgUp} @kbd{PgDn} or @kbd{Ctrl-B} @kbd{Ctrl-F} page;
+@kbd{Home} @kbd{End} or @kbd{gg} @kbd{G} jump to the ends.
+@item @kbd{Left} @kbd{Right}, @kbd{h} @kbd{l}, @kbd{Tab}, @kbd{w}
+Focus a column.
+@item @kbd{s}
+Sort by the focused column: ascending, descending, off.
+@item @kbd{/}
+Filter rows by a substring; @kbd{n} and @kbd{N} (@kbd{F3},
+@kbd{Shift-F3}) step through matches; @kbd{Esc} clears the filter.
+@item @kbd{Enter}
+Show every field of the row, including the mpv entry id.  @kbd{Enter}
+again prints that record as one JSON document on stdout and exits, so
+@code{rendezvous queue list -E | jaq .data.target} works.
+@item @kbd{e}
+Export the current view, filtered and sorted, as a JSON document to a
+file.  An existing file is never overwritten.
+@item @kbd{q}, @kbd{:q}, @kbd{Esc}, @kbd{Ctrl-C}
+Quit without printing anything.  @kbd{?} or @kbd{F1} lists the keys.
+@end table
+
+The table only opens with a person at a terminal.  With @env{AI_AGENT} or
+@env{AGENT} set, with @env{CI} set, with @env{TERM} set to @code{dumb},
+when stdin or stdout is not a terminal, or in accessible mode (a
+full-screen table does not suit a screen reader), Rendezvous prints JSON
+instead and warns with @code{TUI_FALLBACK}, naming the reason.  Colors
+follow the theme and @env{NO_COLOR}.  A build without the default
+@code{tui} Cargo feature always falls back.
 
 @node Removing
 @section Removing entries
@@ -269,8 +312,10 @@ profile detected for the current environment.
 @item --json
 Same as @option{--format json}.
 @item --format @var{fmt}
-@code{json}, @code{jsonl}, @code{yaml} or @code{csv}.  @code{explore} is
-accepted and falls back to JSON with a warning.
+@code{json}, @code{jsonl}, @code{yaml}, @code{csv} or @code{explore}
+(@pxref{Exploring}).
+@item -E
+Same as @option{--format explore}.
 @item --fields @var{a},@var{b}
 Keep only these fields of each record.  An unknown field is an error.
 @item --dry-run

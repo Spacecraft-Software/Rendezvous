@@ -8,6 +8,7 @@ module completions {
   export extern rendezvous [
     --json                    # Alias for `--format json`
     --format: string          # Output format: json, jsonl, yaml, csv, explore (schema also takes anthropic, openai, gemini, mcp)
+    -E                        # Alias for `--format explore`: browse the result in a table
     --fields: string          # Restrict output records to these comma-separated fields
     --dry-run                 # Show what would happen without doing it
     --verbose(-v)             # Show every diagnostic, including `[INFO]` narration
@@ -34,6 +35,7 @@ module completions {
   export extern "rendezvous queue" [
     --json                    # Alias for `--format json`
     --format: string          # Output format: json, jsonl, yaml, csv, explore (schema also takes anthropic, openai, gemini, mcp)
+    -E                        # Alias for `--format explore`: browse the result in a table
     --fields: string          # Restrict output records to these comma-separated fields
     --dry-run                 # Show what would happen without doing it
     --verbose(-v)             # Show every diagnostic, including `[INFO]` narration
@@ -65,6 +67,7 @@ module completions {
     --strict                  # Fail when any local target is missing, instead of skipping it
     --json                    # Alias for `--format json`
     --format: string          # Output format: json, jsonl, yaml, csv, explore (schema also takes anthropic, openai, gemini, mcp)
+    -E                        # Alias for `--format explore`: browse the result in a table
     --fields: string          # Restrict output records to these comma-separated fields
     --dry-run                 # Show what would happen without doing it
     --verbose(-v)             # Show every diagnostic, including `[INFO]` narration
@@ -91,6 +94,7 @@ module completions {
   export extern "rendezvous queue list" [
     --json                    # Alias for `--format json`
     --format: string          # Output format: json, jsonl, yaml, csv, explore (schema also takes anthropic, openai, gemini, mcp)
+    -E                        # Alias for `--format explore`: browse the result in a table
     --fields: string          # Restrict output records to these comma-separated fields
     --dry-run                 # Show what would happen without doing it
     --verbose(-v)             # Show every diagnostic, including `[INFO]` narration
@@ -116,6 +120,7 @@ module completions {
   export extern "rendezvous queue remove" [
     --json                    # Alias for `--format json`
     --format: string          # Output format: json, jsonl, yaml, csv, explore (schema also takes anthropic, openai, gemini, mcp)
+    -E                        # Alias for `--format explore`: browse the result in a table
     --fields: string          # Restrict output records to these comma-separated fields
     --dry-run                 # Show what would happen without doing it
     --verbose(-v)             # Show every diagnostic, including `[INFO]` narration
@@ -142,6 +147,7 @@ module completions {
   export extern "rendezvous queue clear" [
     --json                    # Alias for `--format json`
     --format: string          # Output format: json, jsonl, yaml, csv, explore (schema also takes anthropic, openai, gemini, mcp)
+    -E                        # Alias for `--format explore`: browse the result in a table
     --fields: string          # Restrict output records to these comma-separated fields
     --dry-run                 # Show what would happen without doing it
     --verbose(-v)             # Show every diagnostic, including `[INFO]` narration
@@ -191,6 +197,7 @@ module completions {
   export extern "rendezvous player" [
     --json                    # Alias for `--format json`
     --format: string          # Output format: json, jsonl, yaml, csv, explore (schema also takes anthropic, openai, gemini, mcp)
+    -E                        # Alias for `--format explore`: browse the result in a table
     --fields: string          # Restrict output records to these comma-separated fields
     --dry-run                 # Show what would happen without doing it
     --verbose(-v)             # Show every diagnostic, including `[INFO]` narration
@@ -216,6 +223,7 @@ module completions {
   export extern "rendezvous player status" [
     --json                    # Alias for `--format json`
     --format: string          # Output format: json, jsonl, yaml, csv, explore (schema also takes anthropic, openai, gemini, mcp)
+    -E                        # Alias for `--format explore`: browse the result in a table
     --fields: string          # Restrict output records to these comma-separated fields
     --dry-run                 # Show what would happen without doing it
     --verbose(-v)             # Show every diagnostic, including `[INFO]` narration
@@ -266,6 +274,7 @@ module completions {
   export extern "rendezvous player quit" [
     --json                    # Alias for `--format json`
     --format: string          # Output format: json, jsonl, yaml, csv, explore (schema also takes anthropic, openai, gemini, mcp)
+    -E                        # Alias for `--format explore`: browse the result in a table
     --fields: string          # Restrict output records to these comma-separated fields
     --dry-run                 # Show what would happen without doing it
     --verbose(-v)             # Show every diagnostic, including `[INFO]` narration
@@ -311,6 +320,7 @@ module completions {
   export extern "rendezvous schema" [
     --json                    # Alias for `--format json`
     --format: string          # Output format: json, jsonl, yaml, csv, explore (schema also takes anthropic, openai, gemini, mcp)
+    -E                        # Alias for `--format explore`: browse the result in a table
     --fields: string          # Restrict output records to these comma-separated fields
     --dry-run                 # Show what would happen without doing it
     --verbose(-v)             # Show every diagnostic, including `[INFO]` narration
@@ -338,6 +348,7 @@ module completions {
   export extern "rendezvous describe" [
     --json                    # Alias for `--format json`
     --format: string          # Output format: json, jsonl, yaml, csv, explore (schema also takes anthropic, openai, gemini, mcp)
+    -E                        # Alias for `--format explore`: browse the result in a table
     --fields: string          # Restrict output records to these comma-separated fields
     --dry-run                 # Show what would happen without doing it
     --verbose(-v)             # Show every diagnostic, including `[INFO]` narration

@@ -235,6 +235,13 @@ fn r204_explore_falls_back_with_a_warning() {
     assert_eq!(stdout_json(&out)["data"]["running"], false);
     let err = String::from_utf8_lossy(&out.stderr);
     assert!(err.contains("\"TUI_FALLBACK\""), "{err}");
+    // The short alias takes the same path: stdout is a pipe here, and CI or
+    // an agent environment may add their own reason.
+    let out = sb.run(&["player", "status", "-E"]);
+    assert_eq!(code(&out), 0);
+    assert_eq!(stdout_json(&out)["data"]["running"], false);
+    let err = String::from_utf8_lossy(&out.stderr);
+    assert!(err.contains("\"TUI_FALLBACK\""), "{err}");
 }
 
 #[test]

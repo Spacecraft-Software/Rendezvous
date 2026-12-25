@@ -17,6 +17,8 @@ mod schema;
 mod socket;
 mod target;
 mod theme;
+#[cfg(feature = "tui")]
+mod tui;
 
 use std::ffi::OsString;
 use std::io::IsTerminal;
@@ -85,7 +87,11 @@ fn run(args: &[OsString], command: &str) -> ExitCode {
     let g = &cli.global;
     let inputs = Inputs {
         json: g.json,
-        format: g.format.clone(),
+        format: if g.explore {
+            Some("explore".to_owned())
+        } else {
+            g.format.clone()
+        },
         allow_schema_flavor: matches!(cli.command, Some(Noun::Schema { .. })),
         verbose: g.verbose,
         quiet: g.quiet,

@@ -140,6 +140,10 @@ pub(crate) struct Global {
     #[arg(long, global = true, value_name = "FMT")]
     pub(crate) format: Option<String>,
 
+    /// Alias for `--format explore`: browse the result in a table.
+    #[arg(short = 'E', global = true, conflicts_with_all = ["json", "format"])]
+    pub(crate) explore: bool,
+
     /// Restrict output records to these comma-separated fields.
     #[arg(long, global = true, value_delimiter = ',', value_name = "FIELDS")]
     pub(crate) fields: Option<Vec<String>>,

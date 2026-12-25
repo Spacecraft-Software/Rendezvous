@@ -33,6 +33,9 @@ pub(crate) enum Format {
     Jsonl,
     Yaml,
     Csv,
+    /// The interactive table (`--format explore`); only chosen when a
+    /// terminal, a person and the `tui` feature are all present.
+    Explore,
 }
 
 impl Format {
@@ -43,6 +46,7 @@ impl Format {
             Self::Jsonl => "jsonl",
             Self::Yaml => "yaml",
             Self::Csv => "csv",
+            Self::Explore => "explore",
         }
     }
 }
@@ -184,15 +188,7 @@ impl Output {
                 "jsonl" => Format::Jsonl,
                 "yaml" => Format::Yaml,
                 "csv" => Format::Csv,
-                "explore" => {
-                    notes.push((
-                        Severity::Warn,
-                        "TUI_FALLBACK",
-                        "`--format explore` is not available in this version; falling back to `--format json`".to_owned(),
-                        Some(format!("{} --json", strip_format_flag(&command))),
-                    ));
-                    Format::Json
-                }
+                "explore" => explore_or_json(inputs, agent, ci, stdout_tty, &command, &mut notes),
                 "anthropic" | "openai" | "gemini" | "mcp" if inputs.allow_schema_flavor => {
                     flavor = match name {
                         "anthropic" => SchemaFlavor::Anthropic,
@@ -248,7 +244,8 @@ impl Output {
                 None,
             ));
         }
-        let colored = format == Format::Human && color_enabled(inputs, io::stderr().is_terminal());
+        let colored = matches!(format, Format::Human | Format::Explore)
+            && color_enabled(inputs, io::stderr().is_terminal());
         let (theme, theme_slug) = match resolved {
             Resolved::Color(t) if colored => (Some(t), t.slug),
             Resolved::Color(_) | Resolved::Mono => (None, "steelbore-mono"),
@@ -298,7 +295,7 @@ impl Output {
     }
 
     pub(crate) fn machine(&self) -> bool {
-        self.format != Format::Human
+        !matches!(self.format, Format::Human | Format::Explore)
     }
 
     /// Emits a non-error diagnostic if it clears the severity floor.
@@ -410,6 +407,7 @@ impl Output {
                 out.write_all(text.as_bytes())
             }
             Format::Csv => out.write_all(to_csv(&payload).as_bytes()),
+            Format::Explore => self.explore(payload, &mut out),
         };
         match result.and_then(|()| out.flush()) {
             Ok(()) => Ok(()),
@@ -440,6 +438,67 @@ impl Output {
         envelope.insert("data".into(), data);
         Value::Object(envelope)
     }
+}
+
+impl Output {
+    /// Runs the TUI on the payload. Whatever the user selects or exports
+    /// leaves as one compact JSON envelope on stdout; quitting prints nothing.
+    #[cfg(feature = "tui")]
+    fn explore(&self, payload: Value, out: &mut dyn Write) -> io::Result<()> {
+        match crate::tui::run(payload, self.theme, &self.command, |data| {
+            self.envelope(data)
+        })? {
+            Some(chosen) => {
+                let text = serde_json::to_string(&self.envelope(chosen)).map_err(internal)?;
+                writeln!(out, "{text}")
+            }
+            None => Ok(()),
+        }
+    }
+
+    /// Unreachable: `resolve` never picks `Explore` without the feature.
+    #[cfg(not(feature = "tui"))]
+    fn explore(&self, payload: Value, out: &mut dyn Write) -> io::Result<()> {
+        let text = serde_json::to_string(&self.envelope(payload)).map_err(internal)?;
+        writeln!(out, "{text}")
+    }
+}
+
+/// `--format explore` when a person is at a terminal, else JSON plus a
+/// `TUI_FALLBACK` warning naming why (tui-explore §1). Every check runs
+/// before any raw-mode call.
+fn explore_or_json(
+    inputs: &Inputs,
+    agent: bool,
+    ci: bool,
+    stdout_tty: bool,
+    command: &str,
+    notes: &mut Vec<Note>,
+) -> Format {
+    let reason = if cfg!(not(feature = "tui")) {
+        "this build has no TUI"
+    } else if agent {
+        "an agent environment is set"
+    } else if ci {
+        "CI is set"
+    } else if std::env::var_os("TERM").is_some_and(|v| v == OsStr::new("dumb")) {
+        "TERM is dumb"
+    } else if !stdout_tty || !io::stdin().is_terminal() {
+        "stdin or stdout is not a terminal"
+    } else if inputs.accessible || a11y_env() {
+        // A full-screen table is hostile to screen readers (Standard §18):
+        // accessible mode keeps the linear outputs.
+        "accessible mode keeps linear output"
+    } else {
+        return Format::Explore;
+    };
+    notes.push((
+        Severity::Warn,
+        "TUI_FALLBACK",
+        format!("interactive explore mode unavailable ({reason}); falling back to `--format json`"),
+        Some(format!("{} --json", strip_format_flag(command))),
+    ));
+    Format::Json
 }
 
 fn a11y_env() -> bool {
@@ -489,7 +548,7 @@ fn strip_format_flag(command: &str) -> String {
     while let Some(w) = words.next() {
         if w == "--format" {
             words.next();
-        } else if !w.starts_with("--format=") {
+        } else if !(w.starts_with("--format=") || w == "-E") {
             out.push(w);
         }
     }
@@ -676,6 +735,10 @@ mod tests {
         assert_eq!(
             strip_format_flag("rendezvous queue list --format=explore -v"),
             "rendezvous queue list -v"
+        );
+        assert_eq!(
+            strip_format_flag("rendezvous queue list -E"),
+            "rendezvous queue list"
         );
     }
 }
