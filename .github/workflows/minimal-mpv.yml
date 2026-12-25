@@ -1,0 +1,36 @@
+# SPDX-FileCopyrightText: 2026 Mohamed Hammad <Mohamed.Hammad@SpacecraftSoftware.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# R-407: the `mpv-without-python` overlay keeps Python out of mpv's closure.
+# The check builds mpv from source, so it runs only when the overlay, its
+# shim or the nixpkgs pin changes, not on every pull request.
+name: minimal-mpv
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - flake.nix
+      - flake.lock
+      - nix/mpv-without-python.nix
+      - nix/umpv-shim.sh
+      - .github/workflows/minimal-mpv.yml
+  pull_request:
+    paths:
+      - flake.nix
+      - flake.lock
+      - nix/mpv-without-python.nix
+      - nix/umpv-shim.sh
+      - .github/workflows/minimal-mpv.yml
+
+permissions:
+  contents: read
+
+jobs:
+  mpv-without-python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+      - name: mpv's closure holds no Python, and umpv hands off to rendezvous
+        run: nix build .#checks.x86_64-linux.mpv-without-python -L

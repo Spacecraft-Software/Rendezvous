@@ -54,6 +54,19 @@ Shell completions for Bash, zsh, fish, Nushell, PowerShell and Elvish are in
 - **Deliberate difference:** a target containing a control character
   (0x00–0x08, 0x0B–0x0C, 0x0E–0x1F) is rejected (exit 2); umpv escapes it.
 
+## mpv without Python (Nix)
+
+For minimal images, the flake's `overlays.mpv-without-python` takes Python out
+of mpv's closure. umpv becomes a small `sh` shim that hands its arguments to
+`rendezvous`, so umpv and its desktop entry keep working, and the `mpv`
+wrapper is built without yt-dlp. mpv still uses a `yt-dlp` found on `PATH`.
+The overlay rebuilds mpv from source; install `rendezvous` beside it.
+
+```nix
+nixpkgs.overlays = [ rendezvous.overlays.mpv-without-python ];
+environment.systemPackages = [ pkgs.mpv rendezvous.packages.${system}.default ];
+```
+
 ## Exit codes
 
 | Code | Meaning |

@@ -41,9 +41,30 @@
         };
       });
 
-      checks = forAllSystems (system: {
-        package = self.packages.${system}.default;
-      });
+      # mpv without Python for minimal images (R-407); see the file's header.
+      overlays.mpv-without-python = import ./nix/mpv-without-python.nix;
+
+      checks = forAllSystems (
+        system:
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+          minimal = pkgs.appendOverlays [ self.overlays.mpv-without-python ];
+          closure = pkgs.closureInfo { rootPaths = [ minimal.mpv ]; };
+        in
+        {
+          package = self.packages.${system}.default;
+          # Builds mpv from source: run by the `minimal-mpv` CI workflow only
+          # when the overlay or the nixpkgs pin changes.
+          mpv-without-python = pkgs.runCommand "mpv-without-python-check" { } ''
+            if grep -E -- '-python3-[0-9]|-yt-dlp-' ${closure}/store-paths; then
+              echo "Python is back in mpv's closure (above)" >&2
+              exit 1
+            fi
+            grep -q 'exec rendezvous' ${minimal.mpv.unwrapped}/bin/umpv
+            touch "$out"
+          '';
+        }
+      );
 
       devShells = forAllSystems (
         system:

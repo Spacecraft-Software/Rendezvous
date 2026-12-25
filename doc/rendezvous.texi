@@ -366,6 +366,17 @@ sh -c 'exec rendezvous --quiet queue add -- "$@@" >/dev/null' rendezvous %U
 The redirect discards the JSON result, which would otherwise end up in the
 session log; @option{--quiet} keeps standard error to real errors.
 
+@cindex mpv without Python
+@cindex Nix overlay
+On Nix, the flake's @code{overlays.mpv-without-python} removes Python from
+mpv's closure for minimal images.  It replaces @command{umpv}, a Python
+script, with a small shell script that passes its arguments to
+@command{rendezvous}, so @command{umpv} and its desktop entry still work and
+feed the same player.  It also builds the @code{mpv} wrapper without
+@command{yt-dlp}; mpv still uses a @command{yt-dlp} it finds on
+@env{PATH}.  The overlay rebuilds mpv from source, and @command{rendezvous}
+has to be installed beside it.
+
 @cindex shell completions
 The packages also install shell completions, generated from the command
 definition: Bash (@file{share/bash-completion/completions}), zsh
