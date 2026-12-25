@@ -10,6 +10,20 @@ The `--json` output, exit codes and error codes follow the CLI Standard's
 compatibility rules: a breaking change needs a major version and a
 deprecation period.
 
+## v0.1.1 — 2026-12-25
+
+Security fix.
+
+### Security
+
+- Update `serde_json` from 1.0.154 to 1.0.157 for RUSTSEC-2026-0649
+  (`RawValue` validation skipped), RUSTSEC-2026-0650 (stack overflow parsing
+  a deeply nested `Value`) and RUSTSEC-2026-0659 (a non-UTF-8 error message
+  for a `bool` map key). Rendezvous parses mpv's replies with `serde_json`;
+  the socket belongs to the user, so exposure was low.
+- Update `serde`, `serde_core` and `serde_derive` from the yanked 1.0.229
+  to 1.0.230.
+
 ## v0.1.0 — 2026-12-05
 
 First release.
