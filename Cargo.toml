@@ -3,7 +3,7 @@
 
 [package]
 name = "rendezvous"
-version = "0.1.1"
+version = "0.2.0"
 edition = "2024"
 # std::fs::File::try_lock (the launch lock, R-106) is stable since 1.89.
 rust-version = "1.89"

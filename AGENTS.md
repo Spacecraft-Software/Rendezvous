@@ -165,7 +165,7 @@ Source: PRD v0.1 (Docs repo), maintainer decisions.
 | R-306 | The §22 budgets shall be measured in CI and fail when exceeded | Standard §22 | E | T `tools/budgets.sh` (CI `budgets`) | verified |
 | R-401 | `player quit` shall need confirmation (`--yes` or an interactive "y"), honour `--dry-run`, and succeed when no player runs | CLI Standard destructive-action rules | M | T `r401_*` | verified |
 | R-402 | `queue remove <index>` and `queue clear` shall carry the same safeguards; removal re-finds entries by mpv id | CLI Standard destructive-action rules | M | T `r402_*` | verified |
-| R-403 | Shell completions shall ship for Bash, Nushell, PowerShell and Ion, generated from the CLI and checked for staleness | CLI Standard shell compatibility | E | T `cli::completions`; Bash, Nushell and PowerShell smoke-tested, zsh, fish and Elvish generated too. Ion: no generator, and Ion appears to have no programmable completion; awaiting the maintainer's decision | open |
+| R-403 | Shell completions shall ship for Bash, Nushell and PowerShell, generated from the CLI and checked for staleness (Ion dropped: no programmable completion; maintainer decision 2026-12-26) | CLI Standard shell compatibility | E | T `cli::completions`; Bash, Nushell and PowerShell smoke-tested; zsh, fish and Elvish generated too | verified |
 
 **R-304 notes.** The Arch container is rootless podman with one UID
 mapped, so `makepkg`'s refusal to run as root was patched out *inside the
