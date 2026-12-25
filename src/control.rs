@@ -168,13 +168,13 @@ pub(crate) fn queue_clear(ctx: &Ctx<'_>) -> Result<(), AppError> {
     let before = playlist_records(&mut client)?;
     let is_current = |r: &Value| r.get("current").and_then(Value::as_bool).unwrap_or(false);
     let doomed: Vec<&Value> = before.iter().filter(|r| !is_current(r)).collect();
-    let kept = before.iter().find(|r| is_current(r)).cloned();
+    let current = |list: &[Value]| list.iter().find(|r| is_current(r)).cloned();
 
-    let respond = |action: &str, entries: Vec<Value>, removed: usize| {
+    let respond = |action: &str, entries: Vec<Value>, removed: usize, kept: Option<Value>| {
         let mut data = base(ctx);
         data.insert("action".into(), action.into());
         data.insert("removed".into(), removed.into());
-        data.insert("kept".into(), kept.clone().unwrap_or(Value::Null));
+        data.insert("kept".into(), kept.unwrap_or(Value::Null));
         data.insert("entries".into(), entries.into());
         ctx.out.data(Value::Object(data), render_entries)
     };
@@ -189,7 +189,7 @@ pub(crate) fn queue_clear(ctx: &Ctx<'_>) -> Result<(), AppError> {
             .iter()
             .map(|r| marked(r, "would_remove", None))
             .collect();
-        return respond(action, entries, 0);
+        return respond(action, entries, 0, current(&before));
     }
 
     let n = doomed.len();
@@ -214,7 +214,9 @@ pub(crate) fn queue_clear(ctx: &Ctx<'_>) -> Result<(), AppError> {
             "rendezvous queue list --json",
         ));
     }
-    // Report against what is actually left, not against the earlier read.
+    // Report against what is actually left, not against the earlier read:
+    // playback may have moved on during the prompt, and mpv keeps whatever
+    // entry is playing at the moment of the clear.
     let after = playlist_records(&mut client)?;
     let survivors: Vec<u64> = after.iter().filter_map(id_of).collect();
     let entries: Vec<Value> = before
@@ -229,7 +231,7 @@ pub(crate) fn queue_clear(ctx: &Ctx<'_>) -> Result<(), AppError> {
         &format!("removed {} from the playlist", entries_word(removed)),
         None,
     );
-    respond("cleared", entries, removed)
+    respond("cleared", entries, removed, current(&after))
 }
 
 /// Emits the `queue remove` result and its diagnostics.
