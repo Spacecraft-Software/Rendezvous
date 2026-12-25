@@ -11,7 +11,7 @@
 # registers it with install-info (§8.6).
 
 pkgname=rendezvous
-pkgver=0.1.0 # tools/release.sh
+pkgver=0.1.1 # tools/release.sh
 pkgrel=1
 pkgdesc="Join the running mpv or launch one: a single-instance mpv launcher beside umpv"
 arch=('x86_64' 'aarch64')
@@ -21,7 +21,7 @@ depends=('gcc-libs' 'mpv')
 makedepends=('cargo' 'texinfo')
 checkdepends=('mpv') # the integration tests start a real, headless player
 source=("https://github.com/Spacecraft-Software/Rendezvous/releases/download/v$pkgver/$pkgname-$pkgver.tar.gz")
-sha256sums=('8d44673bade750b2cf3f4ba99a62d394511d9228fdab63f5b24431f8d6ce2093') # tools/release.sh
+sha256sums=('9beef066f6d9f594f7d68be79d33ce20d27c1dee255a02753c4d1ca00e72fe8c') # tools/release.sh
 
 prepare() {
   cd "$pkgname-$pkgver"

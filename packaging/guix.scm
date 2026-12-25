@@ -27,13 +27,13 @@
 (define-public rendezvous
   (package
     (name "rendezvous")
-    (version "0.1.0")                     ; tools/release.sh
+    (version "0.1.1")                     ; tools/release.sh
     (source
      (origin
        (method url-fetch)
        (uri (string-append "https://github.com/Spacecraft-Software/Rendezvous/releases/download/v"
                            version "/rendezvous-" version ".tar.gz"))
-       (sha256 (base32 "14r0rvbghca4nbsn7azx5291slclsdi9maab7z7v4l77mlxnfi4d")))) ; tools/release.sh
+       (sha256 (base32 "137yf87a072d7ish4ni5xqfprli0rqrrvrwbsvvr9xfryrkg1vlv")))) ; tools/release.sh
     (build-system cargo-build-system)
     (arguments
      (list #:install-source? #f
