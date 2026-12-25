@@ -167,6 +167,7 @@ Source: PRD v0.1 (Docs repo), maintainer decisions.
 | R-401 | `player quit` shall need confirmation (`--yes` or an interactive "y"), honour `--dry-run`, and succeed when no player runs | CLI Standard destructive-action rules | M | T `r401_*` | verified |
 | R-402 | `queue remove <index>` and `queue clear` shall carry the same safeguards; removal re-finds entries by mpv id | CLI Standard destructive-action rules | M | T `r402_*` | verified |
 | R-403 | Shell completions shall ship for Bash, Nushell and PowerShell, generated from the CLI and checked for staleness (Ion dropped: no programmable completion; maintainer decision 2026-12-26) | CLI Standard shell compatibility | E | T `cli::completions`; Bash, Nushell and PowerShell smoke-tested; zsh, fish and Elvish generated too | verified |
+| R-406 | Bravais shall offer Rendezvous as an optional videoPlayer / audioPlayer default handler (optional) | Desktop use | O | T Bravais #416: catalog entries `rendezvous` / `rendezvous-audio`; with them selected, `video/mp4`, `video/x-matroska` and `audio/flac` bind to `rendezvous.desktop` and the package installs; defaults unchanged | verified |
 
 **R-304 notes.** The Arch container is rootless podman with one UID
 mapped, so `makepkg`'s refusal to run as root was patched out *inside the
