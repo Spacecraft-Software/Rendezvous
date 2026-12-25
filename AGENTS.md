@@ -57,6 +57,7 @@ CI always sets it, so a missing mpv fails the run.
 | `data/completions/` | Generated shell completions; `RENDEZVOUS_UPDATE_COMPLETIONS=1 cargo test completions` after any CLI change, or the test fails |
 | `doc/rendezvous.texi` | The manual (Info, HTML, PDF) |
 | `doc/release/<v>/SHA256SUMS` | Written by `tools/release.sh fill`; export-ignore |
+| `nix/package.nix` | The one Nix build recipe; `flake.nix` passes the working tree, `packaging/default.nix` the release tarball. Never import `packaging/` from the flake: it is export-ignore, so a `github:` input does not contain it |
 | `packaging/` | `default.nix`, `guix.scm` + generated `guix-crates.scm`, `PKGBUILD`; version and hashes come from `tools/release.sh fill`, never by hand; export-ignore |
 | `tools/release.sh` | `fill` / `verify` / `guix-crates` — the release kit |
 | `tools/budgets.sh` | The §22 budget gate (CI job `budgets`) |

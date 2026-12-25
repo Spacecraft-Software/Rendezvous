@@ -20,11 +20,13 @@
       forAllSystems = nixpkgs.lib.genAttrs systems;
     in
     {
-      # Development builds use the working tree; packaging/default.nix on its
-      # own builds the release tarball.
+      # Development builds use the working tree. The recipe is nix/package.nix,
+      # not packaging/ (export-ignore, so absent from a `github:` input);
+      # packaging/default.nix builds the release tarball with the same recipe.
       packages = forAllSystems (system: {
-        default = nixpkgs.legacyPackages.${system}.callPackage ./packaging/default.nix {
-          localSrc = nixpkgs.lib.cleanSourceWith {
+        default = nixpkgs.legacyPackages.${system}.callPackage ./nix/package.nix {
+          version = (builtins.fromTOML (builtins.readFile ./Cargo.toml)).package.version;
+          source = nixpkgs.lib.cleanSourceWith {
             src = ./.;
             filter =
               path: type:
