@@ -8,12 +8,12 @@
 @setfilename rendezvous.info
 @documentencoding UTF-8
 @documentlanguage en
-@settitle Rendezvous Manual 0.1.0
+@settitle Rendezvous Manual 0.1.1
 @c %**end of header
 
 @set PROJECT Rendezvous
-@set VERSION 0.1.0
-@set UPDATED 2026-12-04
+@set VERSION 0.1.1
+@set UPDATED 2026-12-25
 @set SUBDOMAIN https://Rendezvous.SpacecraftSoftware.org/
 
 @copying

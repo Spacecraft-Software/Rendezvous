@@ -142,21 +142,21 @@
   (crate-source "rustix" "1.1.6"
                 "1ajqv2zxmfms30hhvp5bdzpixn5xqnz7s871vpa56h99wm16grz5"))
 
-(define rust-serde-1.0.229
-  (crate-source "serde" "1.0.229"
-                "1fp04fq4a79bpm61xz1zy0pbz4kpc7d771zii1k3inmszq55jj21"))
+(define rust-serde-1.0.230
+  (crate-source "serde" "1.0.230"
+                "1agphjlp1ay4cakcyjnniwpyc3kn3k980d3p1k771rqyc2sahdw4"))
 
-(define rust-serde-core-1.0.229
-  (crate-source "serde_core" "1.0.229"
-                "0j1ajiha76h3nmd976il9li6975k121xa7jb39ws8n0yqp4s5p37"))
+(define rust-serde-core-1.0.230
+  (crate-source "serde_core" "1.0.230"
+                "0a4xgplrx7pi5c4bhr68cgkfw90n9xg6jscnv78kin5hv7sbil8h"))
 
-(define rust-serde-derive-1.0.229
-  (crate-source "serde_derive" "1.0.229"
-                "0j4k63i7h1bikxwz2c89ig0hrwbnl9mz1czn85xx99x5cc9dg9g7"))
+(define rust-serde-derive-1.0.230
+  (crate-source "serde_derive" "1.0.230"
+                "0pmqrwi79ni485v1cm8pai5qyvg9kcydapahy2qij7rx9akprbmh"))
 
-(define rust-serde-json-1.0.154
-  (crate-source "serde_json" "1.0.154"
-                "1mjby21g8fxhrsfp73yz8wg6n2f4h23ah0nczds409l53f5wrsg7"))
+(define rust-serde-json-1.0.157
+  (crate-source "serde_json" "1.0.157"
+                "1k5rgrb1glikgq6gqn0lb9zgmj6v6gc1wp5px74xyn2bhpbhgg6y"))
 
 (define rust-shell-words-1.1.1
   (crate-source "shell-words" "1.1.1"
@@ -244,10 +244,10 @@
         rust-proc-macro2-1.0.107
         rust-quote-1.0.47
         rust-rustix-1.1.6
-        rust-serde-1.0.229
-        rust-serde-core-1.0.229
-        rust-serde-derive-1.0.229
-        rust-serde-json-1.0.154
+        rust-serde-1.0.230
+        rust-serde-core-1.0.230
+        rust-serde-derive-1.0.230
+        rust-serde-json-1.0.157
         rust-shell-words-1.1.1
         rust-strsim-0.11.1
         rust-syn-2.0.119
