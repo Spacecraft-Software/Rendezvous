@@ -55,6 +55,37 @@ fn target_record_schema() -> Value {
     })
 }
 
+fn removal_output_schema(actions: &[&str]) -> Value {
+    json!({
+        "type": "object",
+        "properties": {
+            "socket": { "type": "string" },
+            "socket_source": { "type": "string" },
+            "action": { "type": "string", "enum": actions },
+            "removed": { "type": "integer", "description": "Entries actually removed" },
+            "kept": { "description": "queue clear: the playing entry, which stays; null if none" },
+            "entries": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "index": { "type": "integer" },
+                        "target": { "type": "string" },
+                        "title": { "type": "string" },
+                        "current": { "type": "boolean" },
+                        "playing": { "type": "boolean" },
+                        "id": { "type": "integer" },
+                        "action": { "type": "string", "enum": ["removed", "skipped", "failed", "would_remove"] },
+                        "reason": { "type": "string" }
+                    },
+                    "required": ["index", "target", "action"]
+                }
+            }
+        },
+        "required": ["socket", "socket_source", "action", "removed", "entries"]
+    })
+}
+
 const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         noun: "queue",
@@ -156,6 +187,58 @@ const COMMANDS: &[CommandSpec] = &[
         destructive: false,
     },
     CommandSpec {
+        noun: "queue",
+        verb: Some("remove"),
+        description: "Remove playlist entries by their queue list index. Destructive: needs --yes.",
+        parameters: || {
+            json!({
+                "type": "object",
+                "properties": {
+                    "indices": {
+                        "type": "array",
+                        "items": { "type": "integer", "minimum": 0 },
+                        "minItems": 1,
+                        "description": "0-based indices from queue list; entries are re-found by mpv id before removal"
+                    }
+                },
+                "required": ["indices"]
+            })
+        },
+        output: || removal_output_schema(&["removed", "would_remove"]),
+        exit_codes: &[0, 2, 3, 4, 7],
+        examples: &[
+            ("rendezvous queue remove --yes 3", "Remove the fourth entry"),
+            (
+                "rendezvous queue remove --dry-run --json 1 2",
+                "Show what would be removed; JSON result",
+            ),
+        ],
+        dry_run: true,
+        idempotent: false,
+        destructive: true,
+    },
+    CommandSpec {
+        noun: "queue",
+        verb: Some("clear"),
+        description: "Remove every playlist entry except the one playing. Destructive: needs --yes.",
+        parameters: || json!({ "type": "object", "properties": {} }),
+        output: || removal_output_schema(&["cleared", "would_clear", "nothing_to_clear"]),
+        exit_codes: &[0, 2, 3, 4, 7],
+        examples: &[
+            (
+                "rendezvous queue clear --yes",
+                "Keep only the playing entry",
+            ),
+            (
+                "rendezvous queue clear --dry-run --json",
+                "Show what would be removed; JSON result",
+            ),
+        ],
+        dry_run: true,
+        idempotent: true,
+        destructive: true,
+    },
+    CommandSpec {
         noun: "player",
         verb: Some("status"),
         description: "Report whether a player is running, its socket, version and queue length.",
@@ -185,6 +268,36 @@ const COMMANDS: &[CommandSpec] = &[
         dry_run: false,
         idempotent: true,
         destructive: false,
+    },
+    CommandSpec {
+        noun: "player",
+        verb: Some("quit"),
+        description: "Stop the running player; its playlist is lost. Destructive: needs --yes. Succeeds when none runs.",
+        parameters: || json!({ "type": "object", "properties": {} }),
+        output: || {
+            json!({
+                "type": "object",
+                "properties": {
+                    "socket": { "type": "string" },
+                    "socket_source": { "type": "string" },
+                    "action": { "type": "string", "enum": ["quit", "would_quit", "not_running"] },
+                    "pid": { "type": "integer" },
+                    "playlist_count": { "type": "integer", "description": "Entries dropped (or that would be)" }
+                },
+                "required": ["socket", "socket_source", "action"]
+            })
+        },
+        exit_codes: &[0, 2, 4, 7],
+        examples: &[
+            ("rendezvous player quit --yes", "Stop the player"),
+            (
+                "rendezvous player quit --dry-run --json",
+                "Show which player would stop; JSON result",
+            ),
+        ],
+        dry_run: true,
+        idempotent: true,
+        destructive: true,
     },
     CommandSpec {
         noun: "schema",

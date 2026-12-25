@@ -83,3 +83,7 @@ literal_string_with_formatting_args = "allow"
 # Duplicate transitive versions (syn 2/3, windows-sys) come from clap and jiff;
 # they are not ours to unify. cargo-deny reports them separately.
 multiple_crate_versions = "allow"
+
+[dev-dependencies]
+clap_complete = "4.6.12"
+clap_complete_nushell = "4.6.3"

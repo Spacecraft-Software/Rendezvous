@@ -41,6 +41,36 @@ const LIST_HELP: &str = "Examples:
 Project: https://Rendezvous.SpacecraftSoftware.org/
 Maintained by Mohamed Hammad <Mohamed.Hammad@SpacecraftSoftware.org>";
 
+const REMOVE_HELP: &str = "Examples:
+  rendezvous queue remove --yes 3           remove the fourth entry (indices start at 0)
+  rendezvous queue remove --dry-run --json 1 2
+  rendezvous queue remove --yes --json 0 5
+
+Indices are those of `rendezvous queue list`. Destructive: needs --yes, or \"y\"
+at the prompt on a terminal.
+
+Project: https://Rendezvous.SpacecraftSoftware.org/
+Maintained by Mohamed Hammad <Mohamed.Hammad@SpacecraftSoftware.org>";
+
+const CLEAR_HELP: &str = "Examples:
+  rendezvous queue clear --yes              keep only the entry that is playing
+  rendezvous queue clear --dry-run --json
+
+Destructive: needs --yes, or \"y\" at the prompt on a terminal.
+
+Project: https://Rendezvous.SpacecraftSoftware.org/
+Maintained by Mohamed Hammad <Mohamed.Hammad@SpacecraftSoftware.org>";
+
+const QUIT_HELP: &str = "Examples:
+  rendezvous player quit --yes
+  rendezvous player quit --dry-run --json
+
+Destructive: the playlist is lost. Needs --yes, or \"y\" at the prompt on a
+terminal. Succeeds when no player is running.
+
+Project: https://Rendezvous.SpacecraftSoftware.org/
+Maintained by Mohamed Hammad <Mohamed.Hammad@SpacecraftSoftware.org>";
+
 const STATUS_HELP: &str = "Examples:
   rendezvous player status
   rendezvous player status --json --fields running,socket
@@ -188,6 +218,16 @@ pub(crate) enum QueueVerb {
     /// List the running player's playlist.
     #[command(after_help = LIST_HELP)]
     List,
+    /// Remove entries by index. Destructive.
+    #[command(after_help = REMOVE_HELP)]
+    Remove {
+        /// 0-based indices, as `queue list` shows them.
+        #[arg(value_name = "INDEX", required = true)]
+        indices: Vec<usize>,
+    },
+    /// Remove every entry except the one playing. Destructive.
+    #[command(after_help = CLEAR_HELP)]
+    Clear,
 }
 
 #[derive(Debug, Subcommand)]
@@ -195,6 +235,9 @@ pub(crate) enum PlayerVerb {
     /// Whether a player is running, its socket, version and queue length.
     #[command(after_help = STATUS_HELP)]
     Status,
+    /// Stop the running player; its playlist is lost. Destructive.
+    #[command(after_help = QUIT_HELP)]
+    Quit,
 }
 
 #[derive(Debug, Args)]
@@ -249,6 +292,9 @@ mod tests {
             ROOT_HELP,
             ADD_HELP,
             LIST_HELP,
+            REMOVE_HELP,
+            CLEAR_HELP,
+            QUIT_HELP,
             STATUS_HELP,
             SCHEMA_HELP,
             DESCRIBE_HELP,
@@ -267,5 +313,52 @@ mod tests {
     fn double_dash_frees_reserved_names() {
         let cli = Cli::try_parse_from(["rendezvous", "--", "queue"]).ok();
         assert!(cli.is_some_and(|c| c.command.is_none() && c.targets == [OsString::from("queue")]));
+    }
+}
+
+/// Shell completions are generated from this definition into
+/// `data/completions/` by a test, so the binary carries no generator.
+/// `RENDEZVOUS_UPDATE_COMPLETIONS=1 cargo test completions` rewrites them;
+/// otherwise the test fails when a committed file is out of date.
+#[cfg(test)]
+mod completions {
+    use super::Cli;
+    use clap::CommandFactory;
+    use clap_complete::{Generator, Shell};
+    use std::path::Path;
+
+    fn render(generator: impl Generator) -> String {
+        let mut cmd = Cli::command();
+        let mut buf = Vec::new();
+        clap_complete::generate(generator, &mut cmd, "rendezvous", &mut buf);
+        String::from_utf8(buf).unwrap_or_default()
+    }
+
+    #[test]
+    fn completions_are_current() {
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/completions");
+        let files = [
+            ("rendezvous.bash", render(Shell::Bash)),
+            ("_rendezvous", render(Shell::Zsh)),
+            ("rendezvous.fish", render(Shell::Fish)),
+            ("rendezvous.elv", render(Shell::Elvish)),
+            ("_rendezvous.ps1", render(Shell::PowerShell)),
+            ("rendezvous.nu", render(clap_complete_nushell::Nushell)),
+        ];
+        let update = std::env::var_os("RENDEZVOUS_UPDATE_COMPLETIONS").is_some();
+        for (name, text) in files {
+            assert!(!text.is_empty(), "{name} rendered empty");
+            let path = dir.join(name);
+            if update {
+                let written =
+                    std::fs::create_dir_all(&dir).and_then(|()| std::fs::write(&path, &text));
+                assert!(written.is_ok(), "cannot write {name}: {written:?}");
+            }
+            let committed = std::fs::read_to_string(&path).unwrap_or_default();
+            assert!(
+                committed == text,
+                "{name} is out of date: RENDEZVOUS_UPDATE_COMPLETIONS=1 cargo test completions"
+            );
+        }
     }
 }

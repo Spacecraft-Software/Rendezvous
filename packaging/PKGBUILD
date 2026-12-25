@@ -47,5 +47,10 @@ package() {
   install -Dm644 data/rendezvous.desktop "$pkgdir/usr/share/applications/rendezvous.desktop"
   install -Dm644 rendezvous.info "$pkgdir/usr/share/info/rendezvous.info"
   install -Dm644 SKILL.md "$pkgdir/usr/share/doc/rendezvous/SKILL.md"
+  install -Dm644 data/completions/rendezvous.bash "$pkgdir/usr/share/bash-completion/completions/rendezvous"
+  install -Dm644 data/completions/_rendezvous "$pkgdir/usr/share/zsh/site-functions/_rendezvous"
+  install -Dm644 data/completions/rendezvous.fish "$pkgdir/usr/share/fish/vendor_completions.d/rendezvous.fish"
+  install -Dm644 data/completions/rendezvous.nu "$pkgdir/usr/share/nushell/vendor/autoload/rendezvous.nu"
+  install -Dm644 -t "$pkgdir/usr/share/rendezvous/completions" data/completions/_rendezvous.ps1 data/completions/rendezvous.elv
   install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }

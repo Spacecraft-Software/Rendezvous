@@ -20,7 +20,13 @@ rendezvous film.mkv                          # queue it, starting mpv if needed
 rendezvous queue add --mode next -- a.mkv    # play a.mkv after the current entry
 rendezvous queue list                        # index, current marker, target
 rendezvous player status --json              # is a player running, and where
+rendezvous queue remove --yes 3              # drop the fourth entry
+rendezvous queue clear --yes                 # keep only the entry playing
+rendezvous player quit --yes                 # stop the player
 ```
+
+Shell completions for Bash, zsh, fish, Nushell, PowerShell and Elvish are in
+`data/completions/`; the packages install them where each shell looks.
 
 ## What it adds over umpv
 
@@ -30,7 +36,7 @@ rendezvous player status --json              # is a player running, and where
 | A socket left by a crash is never cleaned up | Stale socket removed, but only one we own, and only after a refused connection |
 | Sends `raw` commands and never reads replies | mpv JSON IPC; every reply is checked |
 | Missing files are silently skipped | Reported as `[WARN]`, or an error under `--strict` |
-| No options | `--mode append\|next\|replace`, `queue list`, `player status` |
+| No options | `--mode append\|next\|replace`, `queue list/remove/clear`, `player status/quit` |
 | Exit code 0 or 1, prose errors | `--json`, structured errors with runnable hints, documented exit codes |
 
 ## Compatibility with umpv
@@ -55,7 +61,7 @@ rendezvous player status --json              # is a player running, and where
 | 0 | Success (missing files skipped with a warning, outside `--strict`) |
 | 1 | Internal error (a bug) |
 | 2 | Usage error, invalid target, or `--mode replace` without confirmation |
-| 3 | Nothing to queue, or no player listening (`queue list`) |
+| 3 | Nothing to queue, no player listening (`queue list`), or no entry at that index |
 | 4 | Socket or lock is not ours, or not a socket |
 | 5 | Launch lock held past `--launch-timeout` |
 | 6 | mpv missing, or its socket never became ready |

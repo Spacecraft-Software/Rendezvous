@@ -48,6 +48,11 @@ rustPlatform.buildRustPackage (finalAttrs: {
     makeinfo --no-split doc/rendezvous.texi -o "$out/share/info/rendezvous.info"
     install -Dm644 data/rendezvous.desktop "$out/share/applications/rendezvous.desktop"
     install -Dm644 SKILL.md "$out/share/doc/rendezvous/SKILL.md"
+    install -Dm644 data/completions/rendezvous.bash "$out/share/bash-completion/completions/rendezvous"
+    install -Dm644 data/completions/_rendezvous "$out/share/zsh/site-functions/_rendezvous"
+    install -Dm644 data/completions/rendezvous.fish "$out/share/fish/vendor_completions.d/rendezvous.fish"
+    install -Dm644 data/completions/rendezvous.nu "$out/share/nushell/vendor/autoload/rendezvous.nu"
+    install -Dm644 -t "$out/share/rendezvous/completions" data/completions/_rendezvous.ps1 data/completions/rendezvous.elv
   '';
 
   meta = {
