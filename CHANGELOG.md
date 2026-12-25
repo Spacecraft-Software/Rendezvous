@@ -10,6 +10,15 @@ The `--json` output, exit codes and error codes follow the CLI Standard's
 compatibility rules: a breaking change needs a major version and a
 deprecation period.
 
+## Unreleased
+
+### Fixed
+
+- The flake builds as a `github:` input (`nix run github:Spacecraft-Software/Rendezvous`,
+  or another flake's input). It imported `packaging/default.nix`, which is
+  export-ignore and so missing from GitHub's archive; the recipe now lives in
+  `nix/package.nix`, shared with `packaging/default.nix`.
+
 ## v0.2.0 — 2026-12-26
 
 ### Added
