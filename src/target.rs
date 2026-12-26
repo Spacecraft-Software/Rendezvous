@@ -149,6 +149,6 @@ mod tests {
     #[test]
     fn relative_paths_become_absolute() {
         let t = resolve_one(&OsString::from("clip.mkv")).ok();
-        assert!(t.is_some_and(|t| t.resolved.starts_with('/') && t.kind == Kind::File));
+        assert!(t.is_some_and(|t| Path::new(&t.resolved).is_absolute() && t.kind == Kind::File));
     }
 }

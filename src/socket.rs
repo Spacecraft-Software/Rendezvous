@@ -312,10 +312,14 @@ mod tests {
         );
         let sock = got.ok();
         assert_eq!(sock.as_ref().map(SocketPath::shared_with_umpv), Some(false));
+        // Beside the socket on Unix; in the temporary directory on Windows.
+        #[cfg(unix)]
         assert_eq!(
             sock.map(|s| s.lock_path()),
             Some(PathBuf::from("/x/s.lock"))
         );
+        #[cfg(windows)]
+        assert!(sock.is_some_and(|s| s.lock_path().starts_with(std::env::temp_dir())));
     }
 
     #[cfg(unix)]

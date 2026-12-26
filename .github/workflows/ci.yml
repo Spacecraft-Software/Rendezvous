@@ -69,7 +69,7 @@ jobs:
       - name: Tests (real headless mpv over \\.\pipe)
         env:
           RENDEZVOUS_REQUIRE_MPV: "1"
-        run: cargo test --locked
+        run: cargo test --locked --no-fail-fast
 
   package:
     runs-on: ubuntu-latest
