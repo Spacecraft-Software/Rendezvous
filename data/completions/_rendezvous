@@ -299,6 +299,7 @@ _arguments "${_arguments_options[@]}" : \
 '--socket=[Socket path. Default\: umpv'\''s (\`\$UMPV_SOCKET_DIR\`, \`\$XDG_RUNTIME_DIR\`, \`\$HOME\` or \`\$TMPDIR\`, plus \`/.umpv\`). An override is not shared with umpv]:PATH:_files' \
 '--launch-timeout=[How long to wait for the launch lock and a new player'\''s socket (ISO 8601 duration, at most PT60S)]:DURATION:_default' \
 '--json[Alias for \`--format json\`]' \
+'(--json --format)-E[Alias for \`--format explore\`\: browse the result in a table]' \
 '--dry-run[Show what would happen without doing it]' \
 '(-q --quiet)-v[Show every diagnostic, including \`\[INFO\]\` narration]' \
 '(-q --quiet)--verbose[Show every diagnostic, including \`\[INFO\]\` narration]' \

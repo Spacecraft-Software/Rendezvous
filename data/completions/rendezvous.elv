@@ -249,6 +249,7 @@ set edit:completion:arg-completer[rendezvous] = {|@words|
             cand --socket 'Socket path. Default: umpv''s (`$UMPV_SOCKET_DIR`, `$XDG_RUNTIME_DIR`, `$HOME` or `$TMPDIR`, plus `/.umpv`). An override is not shared with umpv'
             cand --launch-timeout 'How long to wait for the launch lock and a new player''s socket (ISO 8601 duration, at most PT60S)'
             cand --json 'Alias for `--format json`'
+            cand -E 'Alias for `--format explore`: browse the result in a table'
             cand --dry-run 'Show what would happen without doing it'
             cand -v 'Show every diagnostic, including `[INFO]` narration'
             cand --verbose 'Show every diagnostic, including `[INFO]` narration'

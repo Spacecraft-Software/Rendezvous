@@ -249,6 +249,7 @@ module completions {
   export extern "rendezvous player start" [
     --json                    # Alias for `--format json`
     --format: string          # Output format: json, jsonl, yaml, csv, explore (schema also takes anthropic, openai, gemini, mcp)
+    -E                        # Alias for `--format explore`: browse the result in a table
     --fields: string          # Restrict output records to these comma-separated fields
     --dry-run                 # Show what would happen without doing it
     --verbose(-v)             # Show every diagnostic, including `[INFO]` narration

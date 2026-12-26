@@ -266,6 +266,7 @@ Register-ArgumentCompleter -Native -CommandName 'rendezvous' -ScriptBlock {
             [CompletionResult]::new('--socket', '--socket', [CompletionResultType]::ParameterName, 'Socket path. Default: umpv''s (`$UMPV_SOCKET_DIR`, `$XDG_RUNTIME_DIR`, `$HOME` or `$TMPDIR`, plus `/.umpv`). An override is not shared with umpv')
             [CompletionResult]::new('--launch-timeout', '--launch-timeout', [CompletionResultType]::ParameterName, 'How long to wait for the launch lock and a new player''s socket (ISO 8601 duration, at most PT60S)')
             [CompletionResult]::new('--json', '--json', [CompletionResultType]::ParameterName, 'Alias for `--format json`')
+            [CompletionResult]::new('-E', '-E ', [CompletionResultType]::ParameterName, 'Alias for `--format explore`: browse the result in a table')
             [CompletionResult]::new('--dry-run', '--dry-run', [CompletionResultType]::ParameterName, 'Show what would happen without doing it')
             [CompletionResult]::new('-v', '-v', [CompletionResultType]::ParameterName, 'Show every diagnostic, including `[INFO]` narration')
             [CompletionResult]::new('--verbose', '--verbose', [CompletionResultType]::ParameterName, 'Show every diagnostic, including `[INFO]` narration')
