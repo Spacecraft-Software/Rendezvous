@@ -208,8 +208,20 @@ fn spawn_mpv(sock: &SocketPath, targets: &[String], deadline: Instant) -> Result
     // the player. No `unsafe` pre_exec/setsid is needed for that.
     #[cfg(unix)]
     command.process_group(0);
+    // Windows: inherit no handles. CreateProcess otherwise passes the player
+    // every inheritable handle we hold, our own stdout and stderr included,
+    // so whoever reads our output through a pipe (a script, the tests'
+    // `Command::output`) would wait until the player exits. The player's
+    // stdio is null anyway. `inherit_handles` is stable since Rust 1.101,
+    // which Windows builds need (Linux keeps the crate's 1.89).
     #[cfg(windows)]
-    command.creation_flags(CREATE_NEW_PROCESS_GROUP);
+    #[expect(
+        clippy::incompatible_msrv,
+        reason = "Windows-only call; Windows builds need Rust 1.101 (README)"
+    )]
+    command
+        .creation_flags(CREATE_NEW_PROCESS_GROUP)
+        .inherit_handles(false);
 
     let program_text = program.to_string_lossy().into_owned();
     let mut child = command.spawn().map_err(|e| {

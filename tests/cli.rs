@@ -22,8 +22,9 @@ use std::path::{Path, PathBuf};
 #[cfg(unix)]
 use std::process::Stdio;
 use std::process::{Command, Output};
+use std::time::Duration;
 #[cfg(unix)]
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 use serde_json::Value;
 
@@ -33,6 +34,9 @@ const BIN: &str = env!("CARGO_BIN_EXE_rendezvous");
 const HEADLESS_MPV: &str = "mpv --no-config --vo=null --ao=null --force-window=no";
 
 /// A long-running, file-free source so the player stays up during a test.
+/// The longest one rendezvous invocation may take in a test.
+const RUN_LIMIT: Duration = Duration::from_secs(60);
+
 const TONE: &str = "av://lavfi:sine=duration=30";
 
 /// A private socket directory, torn down (player included) on drop.
@@ -96,8 +100,24 @@ impl Sandbox {
         c
     }
 
+    /// Runs rendezvous and collects its output, failing after
+    /// [`RUN_LIMIT`] instead of hanging. A launch must return while the
+    /// player keeps running; if the player held our stdout (inherited
+    /// handles on Windows, R-404), `output()` would wait for it forever.
     fn run(&self, args: &[&str]) -> Output {
-        self.cmd(args).output().unwrap()
+        let mut cmd = self.cmd(args);
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let _sent = tx.send(cmd.output());
+        });
+        rx.recv_timeout(RUN_LIMIT)
+            .unwrap_or_else(|_| {
+                panic!(
+                    "`rendezvous {}` did not return within {RUN_LIMIT:?}: does the player hold its stdout?",
+                    args.join(" ")
+                )
+            })
+            .unwrap()
     }
 
     /// The last lines of the player's log, for failure messages.
@@ -339,7 +359,12 @@ fn r110_strict_fails_on_any_missing() {
         "/no/such.mkv",
     ]);
     assert_eq!(code(&out), 3);
-    assert_eq!(stderr_error(&out)["missing"][0], "/no/such.mkv");
+    // Resolved to an absolute path: `/no/such.mkv`, or `D:\no\such.mkv`.
+    let missing = stderr_error(&out)["missing"][0]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    assert!(missing.ends_with("such.mkv"), "{missing}");
 }
 
 #[test]
