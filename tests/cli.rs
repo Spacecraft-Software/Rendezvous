@@ -8,10 +8,11 @@
 //!
 //! Test names carry the PRD requirement they verify (`r113_…`).
 
-#![expect(
+#![allow(
     clippy::unwrap_used,
     clippy::panic,
-    reason = "integration-test helpers fail loudly by design; clippy only exempts #[test] bodies"
+    reason = "integration-test helpers fail loudly by design; older clippy exempts only \
+              #[test] bodies, newer exempts the whole test crate, so `expect` cannot serve both"
 )]
 
 use std::io::Write;
