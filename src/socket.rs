@@ -2,10 +2,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 //! Socket-path resolution (shared with umpv) and the ownership check.
+//!
+//! On Windows the "socket" is mpv's named pipe. umpv uses `\\.\pipe\umpv`
+//! there whatever the environment says, and so does Rendezvous (R-404).
+//! A pipe has no file to own or go stale, so the ownership check and the
+//! stale state are Unix-only, and the launch lock lives in the per-user
+//! temporary directory, since it cannot sit beside a pipe.
 
 use std::ffi::OsString;
 use std::fs;
 use std::io;
+#[cfg(unix)]
 use std::os::unix::fs::{FileTypeExt, MetadataExt};
 use std::path::{Path, PathBuf};
 
@@ -16,6 +23,13 @@ const UMPV_SOCKET_NAME: &str = ".umpv";
 
 /// umpv's base-directory variables, in umpv's order (PRD §2).
 const BASE_DIR_VARS: [&str; 4] = ["UMPV_SOCKET_DIR", "XDG_RUNTIME_DIR", "HOME", "TMPDIR"];
+
+/// umpv's pipe on Windows (`get_socket_path`, `os.name == "nt"`).
+#[cfg(windows)]
+const UMPV_PIPE: &str = r"\\.\pipe\umpv";
+
+/// The `source` reported for the Windows default.
+const WINDOWS_SOURCE: &str = "windows-default";
 
 /// A resolved socket path and where it came from.
 #[derive(Debug, Clone)]
@@ -28,14 +42,22 @@ pub(crate) struct SocketPath {
 impl SocketPath {
     /// True when this is the umpv-shared socket rather than an override.
     pub(crate) fn shared_with_umpv(&self) -> bool {
-        BASE_DIR_VARS.contains(&self.source.as_str())
+        BASE_DIR_VARS.contains(&self.source.as_str()) || self.source == WINDOWS_SOURCE
     }
 
     /// The launch lock sits beside the socket.
+    #[cfg(unix)]
     pub(crate) fn lock_path(&self) -> PathBuf {
         let mut name = self.path.clone().into_os_string();
         name.push(".lock");
         PathBuf::from(name)
+    }
+
+    /// The launch lock for a pipe: the user's temporary directory, named
+    /// after the pipe so two pipes never share a lock.
+    #[cfg(windows)]
+    pub(crate) fn lock_path(&self) -> PathBuf {
+        std::env::temp_dir().join(lock_name(&self.path.to_string_lossy()))
     }
 
     pub(crate) fn display(&self) -> String {
@@ -65,6 +87,9 @@ fn resolve_with(
             source: explicit_source.to_owned(),
         });
     }
+    if cfg!(windows) {
+        return Ok(windows_default());
+    }
     // umpv treats an empty variable as unset (`os.getenv(x) or …`).
     for var in BASE_DIR_VARS {
         if let Some(dir) = get(var).filter(|v| !v.is_empty()) {
@@ -81,6 +106,44 @@ fn resolve_with(
     ))
 }
 
+#[cfg(windows)]
+fn windows_default() -> SocketPath {
+    SocketPath {
+        path: PathBuf::from(UMPV_PIPE),
+        source: WINDOWS_SOURCE.to_owned(),
+    }
+}
+
+/// Never called: `resolve_with` only takes this branch on Windows.
+#[cfg(not(windows))]
+fn windows_default() -> SocketPath {
+    SocketPath {
+        path: PathBuf::new(),
+        source: WINDOWS_SOURCE.to_owned(),
+    }
+}
+
+/// `rendezvous-<pipe name>.lock`, keeping only characters safe in a file
+/// name: `\\.\pipe\umpv` gives `rendezvous-umpv.lock`.
+#[cfg_attr(
+    not(windows),
+    allow(dead_code, reason = "used on Windows; unit-tested everywhere")
+)]
+fn lock_name(pipe: &str) -> String {
+    let name = pipe
+        .trim_start_matches(r"\\.\pipe\")
+        .chars()
+        .map(|c| {
+            if c.is_ascii_alphanumeric() || c == '-' || c == '.' {
+                c
+            } else {
+                '_'
+            }
+        })
+        .collect::<String>();
+    format!("rendezvous-{name}.lock")
+}
+
 /// What is at the socket path.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum State {
@@ -93,6 +156,22 @@ pub(crate) enum State {
 /// Checks the socket path: absent, or a socket owned by us. Anything else —
 /// a regular file, a symlink, another user's socket — is refused, because
 /// the `$TMPDIR` fallback may be a shared directory (R-105).
+#[cfg(windows)]
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "same signature as the Unix inspect, which can fail"
+)]
+pub(crate) fn inspect(sock: &SocketPath) -> Result<State, AppError> {
+    // Opening the pipe to look would take an instance from mpv; only "no
+    // such pipe" is certain. Busy or present both mean a server exists, and
+    // the connect that follows decides.
+    match fs::metadata(&sock.path) {
+        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(State::Absent),
+        _ => Ok(State::Ours),
+    }
+}
+
+#[cfg(unix)]
 pub(crate) fn inspect(sock: &SocketPath) -> Result<State, AppError> {
     match fs::symlink_metadata(&sock.path) {
         Err(e) if e.kind() == io::ErrorKind::NotFound => {
@@ -129,7 +208,19 @@ pub(crate) fn inspect(sock: &SocketPath) -> Result<State, AppError> {
     }
 }
 
+/// The lock file sits in the per-user temporary directory on Windows, and a
+/// pipe is not a file: there is nothing to check.
+#[cfg(windows)]
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "same signature as the Unix check_owner, which can fail"
+)]
+pub(crate) fn check_owner(_path: &Path, _meta: &fs::Metadata) -> Result<(), AppError> {
+    Ok(())
+}
+
 /// Refuses a file not owned by the current user.
+#[cfg(unix)]
 pub(crate) fn check_owner(path: &Path, meta: &fs::Metadata) -> Result<(), AppError> {
     let me = rustix::process::getuid().as_raw();
     if meta.uid() == me {
@@ -166,6 +257,27 @@ mod tests {
     }
 
     #[test]
+    fn lock_name_keeps_only_safe_characters() {
+        assert_eq!(lock_name(r"\\.\pipe\umpv"), "rendezvous-umpv.lock");
+        assert_eq!(
+            lock_name(r"\\.\pipe\my pipe/x"),
+            "rendezvous-my_pipe_x.lock"
+        );
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn windows_uses_umpvs_pipe_whatever_the_environment() {
+        let sock = resolve_with(None, "--socket", env(&[("HOME", "/home/u")])).ok();
+        assert_eq!(
+            sock.as_ref().map(|s| s.path.clone()),
+            Some(PathBuf::from(UMPV_PIPE))
+        );
+        assert!(sock.is_some_and(|s| s.shared_with_umpv()));
+    }
+
+    #[cfg(unix)]
+    #[test]
     fn follows_umpv_order() {
         let got = resolve_with(
             None,
@@ -180,6 +292,7 @@ mod tests {
         assert_eq!(sock.map(|s| s.source), Some("XDG_RUNTIME_DIR".to_owned()));
     }
 
+    #[cfg(unix)]
     #[test]
     fn empty_variable_counts_as_unset() {
         let got = resolve_with(
@@ -199,12 +312,17 @@ mod tests {
         );
         let sock = got.ok();
         assert_eq!(sock.as_ref().map(SocketPath::shared_with_umpv), Some(false));
+        // Beside the socket on Unix; in the temporary directory on Windows.
+        #[cfg(unix)]
         assert_eq!(
             sock.map(|s| s.lock_path()),
             Some(PathBuf::from("/x/s.lock"))
         );
+        #[cfg(windows)]
+        assert!(sock.is_some_and(|s| s.lock_path().starts_with(std::env::temp_dir())));
     }
 
+    #[cfg(unix)]
     #[test]
     fn nothing_set_is_not_found() {
         let got = resolve_with(None, "--socket", env(&[]));

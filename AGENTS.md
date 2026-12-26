@@ -111,6 +111,13 @@ threads would add start-up cost and synchronisation for no gain. Throughput
 comes from pipelining instead: every `loadfile` of a batch is written before
 any reply is read, and replies are matched by `request_id`.
 
+One exception, on Windows only (R-404): a synchronous pipe handle has no
+timeouts and serializes reads with writes, and cancelling a blocked read
+needs `unsafe`, which the crate forbids. Each exchange there runs on a
+worker thread that owns the connection while the caller waits with a
+timeout. A thread per exchange costs microseconds against the IPC round
+trip; on Unix the socket timeouts make it unnecessary.
+
 ## Budgets (Standard §22, recommended for Category C)
 
 Reference: the maintainer's Bravais workstation, queueing 10 local files.
@@ -169,8 +176,9 @@ Source: PRD v0.1 (Docs repo), maintainer decisions.
 | R-401 | `player quit` shall need confirmation (`--yes` or an interactive "y"), honour `--dry-run`, and succeed when no player runs | CLI Standard destructive-action rules | M | T `r401_*` | verified |
 | R-402 | `queue remove <index>` and `queue clear` shall carry the same safeguards; removal re-finds entries by mpv id | CLI Standard destructive-action rules | M | T `r402_*` | verified |
 | R-403 | Shell completions shall ship for Bash, Nushell and PowerShell, generated from the CLI and checked for staleness (Ion dropped: no programmable completion; maintainer decision 2026-12-26) | CLI Standard shell compatibility | E | T `cli::completions`; Bash, Nushell and PowerShell smoke-tested; zsh, fish and Elvish generated too | verified |
-| R-406 | Bravais shall offer Rendezvous as an optional videoPlayer / audioPlayer default handler (optional) | Desktop use | O | T Bravais #416: catalog entries `rendezvous` / `rendezvous-audio`; with them selected, `video/mp4`, `video/x-matroska` and `audio/flac` bind to `rendezvous.desktop` and the package installs; defaults unchanged | verified |
+| R-404 | On Windows the socket shall be `\\.\pipe\umpv` (umpv's), with `--socket` overrides, a per-user lock, and IPC replies still bounded by the timeout (optional) | Windows users | O | T CI `windows` job (Clippy + the suite against Scoop's mpv); `socket::tests` | implemented |
 | R-405 | `--format explore` / `-E` shall open a TUI (dual CUA+Vim keys, filter, sort, detail, export, selection to stdout) only with a person at a terminal, else fall back to json with `TUI_FALLBACK` (optional) | CLI Standard tui-explore | O | T `tui::tests`, `r204_*`; pty-driven run 2026-12-26 against a live player: filter+select printed the record, `:q`/Ctrl+C left stdout empty, sort, help and export worked, alt screen restored; agent, `TERM=dumb` and non-TTY fallbacks seen | verified |
+| R-406 | Bravais shall offer Rendezvous as an optional videoPlayer / audioPlayer default handler (optional) | Desktop use | O | T Bravais #416: catalog entries `rendezvous` / `rendezvous-audio`; with them selected, `video/mp4`, `video/x-matroska` and `audio/flac` bind to `rendezvous.desktop` and the package installs; defaults unchanged | verified |
 | R-407 | A Nix overlay shall replace umpv with a shim to `rendezvous`, leaving the rest of mpv and its Python dependencies as they are (optional; scope narrowed by maintainer decision 2026-12-26) | Drop the Python umpv | O | T `checks.umpv-rendezvous` (shim installed, arguments and `MPV` passed through, no-file call runs `player start`, mpv-unwrapped not rebuilt), `r407_player_start_is_idempotent`; end-to-end run 2026-12-26: two `umpv` calls fed one player running the wrapped mpv | verified |
 
 **R-304 notes.** The Arch container is rootless podman with one UID

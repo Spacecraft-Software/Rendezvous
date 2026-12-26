@@ -46,6 +46,31 @@ jobs:
       - name: Nix formatting
         run: nix develop -c nixfmt --check flake.nix packaging/default.nix
 
+  # R-404: the named-pipe path, against a real headless mpv on Windows.
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      # The completion files are compared byte for byte; keep LF endings.
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - name: mpv (Scoop extras; its own folder on PATH, not Scoop's shim)
+        shell: pwsh
+        run: |
+          iex "& {$(irm get.scoop.sh)} -RunAsAdmin"
+          scoop bucket add extras
+          scoop install extras/mpv
+          "$env:USERPROFILE\scoop\apps\mpv\current" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+      - name: Clippy
+        run: cargo clippy --all-targets --locked -- -D warnings
+      - name: Tests (real headless mpv over \\.\pipe)
+        env:
+          RENDEZVOUS_REQUIRE_MPV: "1"
+        run: cargo test --locked --no-fail-fast
+
   package:
     runs-on: ubuntu-latest
     steps:

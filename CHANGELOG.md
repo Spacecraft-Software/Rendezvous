@@ -14,6 +14,10 @@ deprecation period.
 
 ### Added
 
+- Windows: the socket is mpv's named pipe `\\.\pipe\umpv`, as umpv uses
+  there (R-404). `--socket` takes another pipe name; the launch lock lives in
+  the temporary directory. A Windows CI job runs the suite against a real
+  headless mpv.
 - `--format explore` (short alias `-E`) opens an interactive table over the
   result, for example `rendezvous queue list -E` (R-405). Arrow keys and Vim
   keys both work: `/` filters, `s` sorts the focused column, Enter shows every

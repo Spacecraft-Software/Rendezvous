@@ -85,7 +85,11 @@ mpv, whichever tool started it.
 @cindex socket path
 The shared socket is the first non-empty of @env{UMPV_SOCKET_DIR},
 @env{XDG_RUNTIME_DIR}, @env{HOME} and @env{TMPDIR}, followed by
-@file{/.umpv}.  When no player answers, @value{PROJECT} starts one exactly as
+@file{/.umpv}.  On Windows it is mpv's named pipe @file{\\.\pipe\umpv}
+whatever the environment says, as @command{umpv} does there;
+@option{--socket} takes another pipe name.  The launch lock then lives in
+the temporary directory, and a pipe never goes stale.  When no player
+answers, @value{PROJECT} starts one exactly as
 @command{umpv} does:
 
 @example
