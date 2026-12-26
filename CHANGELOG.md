@@ -10,21 +10,23 @@ The `--json` output, exit codes and error codes follow the CLI Standard's
 compatibility rules: a breaking change needs a major version and a
 deprecation period.
 
-## Unreleased
+## v0.3.0 — 2026-12-26
 
 ### Added
 
 - Windows: the socket is mpv's named pipe `\\.\pipe\umpv`, as umpv uses
   there (R-404). `--socket` takes another pipe name; the launch lock lives in
-  the temporary directory. A Windows CI job runs the suite against a real
-  headless mpv.
+  the temporary directory; a `--socket` outside the pipe namespace is
+  refused. Building for Windows needs Rust 1.101 or newer. A Windows CI job
+  runs the suite against a real headless mpv.
 - `--format explore` (short alias `-E`) opens an interactive table over the
   result, for example `rendezvous queue list -E` (R-405). Arrow keys and Vim
   keys both work: `/` filters, `s` sorts the focused column, Enter shows every
   field and Enter again prints that record as JSON on stdout, `e` exports the
-  view, `q` quits. Without a person at a terminal (an agent environment, `CI`,
-  `TERM=dumb`, stdin, stdout or stderr not a terminal, accessible mode) it falls back
-  to `--format json` with a `TUI_FALLBACK` warning that now says why. The TUI
+  view, `q` quits. Without a person at a terminal (an agent environment,
+  `CI`, `TERM=dumb`, stdin, stdout or stderr not a terminal, accessible mode)
+  it falls back to `--format json` with a `TUI_FALLBACK` warning that now
+  says why. The TUI
   sits behind the default `tui` Cargo feature; `--no-default-features` builds
   without it.
 - `player start` makes sure a player is running, starting an empty one when

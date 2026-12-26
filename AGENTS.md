@@ -122,12 +122,12 @@ trip; on Unix the socket timeouts make it unnecessary.
 
 Reference: the maintainer's Bravais workstation, queueing 10 local files.
 
-| Resource | Ceiling | Measured 2026-12-04 (v0.1.0-dev, mpv 0.41) | Margin |
+| Resource | Ceiling | Measured 2026-12-26 (v0.3.0, mpv 0.42) | Margin |
 |---|---|---|---|
-| Join-path wall time, p95 | 10 ms | 2.14 ms (n=50, hyperfine) | 79% |
-| Launch path until playback starts, max | 500 ms | 242 ms (n=12) | 52% |
-| Stripped release binary | 2 MiB | 1.37 MiB | 32% |
-| Peak resident memory | 8 MiB | 3.3 MiB | 59% |
+| Join-path wall time, p95 | 10 ms | 2.06 ms (n=50) | 79% |
+| Launch path until playback starts, max | 500 ms | 87 ms (n=12) | 82% |
+| Stripped release binary | 2 MiB | 1.75 MiB (the `tui` feature adds 0.38 MiB) | 12% |
+| Peak resident memory | 8 MiB | 3.6 MiB | 54% |
 
 `tools/budgets.sh` measures every row and fails on an exceeded ceiling; CI runs
 it as the `budgets` job. Its ceilings are these; change both together.
@@ -176,7 +176,7 @@ Source: PRD v0.1 (Docs repo), maintainer decisions.
 | R-401 | `player quit` shall need confirmation (`--yes` or an interactive "y"), honour `--dry-run`, and succeed when no player runs | CLI Standard destructive-action rules | M | T `r401_*` | verified |
 | R-402 | `queue remove <index>` and `queue clear` shall carry the same safeguards; removal re-finds entries by mpv id | CLI Standard destructive-action rules | M | T `r402_*` | verified |
 | R-403 | Shell completions shall ship for Bash, Nushell and PowerShell, generated from the CLI and checked for staleness (Ion dropped: no programmable completion; maintainer decision 2026-12-26) | CLI Standard shell compatibility | E | T `cli::completions`; Bash, Nushell and PowerShell smoke-tested; zsh, fish and Elvish generated too | verified |
-| R-404 | On Windows the socket shall be `\\.\pipe\umpv` (umpv's), with `--socket` overrides, a per-user lock, and IPC replies still bounded by the timeout (optional) | Windows users | O | T CI `windows` job, run 51946038746 (rustc 1.101, Scoop's mpv): Clippy clean, 38 unit + 17 end-to-end tests over `\\.\pipe` (launch, join, remove, clear, quit, start); Unix-only tests (stale socket, non-socket path, umpv interop, `/proc` counts) gated | verified |
+| R-404 | On Windows the socket shall be `\\.\pipe\umpv` (umpv's), with `--socket` overrides, a per-user lock, and IPC replies still bounded by the timeout (optional) | Windows users | O | T CI `windows` job, run 51946038746 (rustc 1.101, Scoop's mpv): Clippy clean, 39 unit + 18 end-to-end tests over `\\.\pipe` (launch, join, remove, clear, quit, start, non-pipe `--socket` refused); final run 51946778865; Unix-only tests (stale socket, non-socket path, umpv interop, `/proc` counts) gated | verified |
 | R-405 | `--format explore` / `-E` shall open a TUI (dual CUA+Vim keys, filter, sort, detail, export, selection to stdout) only with a person at a terminal, else fall back to json with `TUI_FALLBACK` (optional) | CLI Standard tui-explore | O | T `tui::tests`, `r204_*`; pty-driven run 2026-12-26 against a live player: filter+select printed the record, `:q`/Ctrl+C left stdout empty, sort, help and export worked, alt screen restored; agent, `TERM=dumb` and non-TTY fallbacks seen | verified |
 | R-406 | Bravais shall offer Rendezvous as an optional videoPlayer / audioPlayer default handler (optional) | Desktop use | O | T Bravais #416: catalog entries `rendezvous` / `rendezvous-audio`; with them selected, `video/mp4`, `video/x-matroska` and `audio/flac` bind to `rendezvous.desktop` and the package installs; defaults unchanged | verified |
 | R-407 | A Nix overlay shall replace umpv with a shim to `rendezvous`, leaving the rest of mpv and its Python dependencies as they are (optional; scope narrowed by maintainer decision 2026-12-26) | Drop the Python umpv | O | T `checks.umpv-rendezvous` (shim installed, arguments and `MPV` passed through, no-file call runs `player start`, mpv-unwrapped not rebuilt), `r407_player_start_is_idempotent`; end-to-end run 2026-12-26: two `umpv` calls fed one player running the wrapped mpv | verified |
