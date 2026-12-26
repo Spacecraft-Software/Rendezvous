@@ -54,17 +54,18 @@ Shell completions for Bash, zsh, fish, Nushell, PowerShell and Elvish are in
 - **Deliberate difference:** a target containing a control character
   (0x00–0x08, 0x0B–0x0C, 0x0E–0x1F) is rejected (exit 2); umpv escapes it.
 
-## mpv without Python (Nix)
+## umpv as Rendezvous (Nix)
 
-For minimal images, the flake's `overlays.mpv-without-python` takes Python out
-of mpv's closure. umpv becomes a small `sh` shim that hands its arguments to
-`rendezvous`, so umpv and its desktop entry keep working; mpv is built
-without its PipeWire and OpenAL outputs (it plays through PulseAudio or ALSA), and the
-`mpv` wrapper without yt-dlp. mpv still uses a `yt-dlp` found on `PATH`.
-The overlay rebuilds mpv from source; install `rendezvous` beside it.
+The flake's `overlays.umpv-rendezvous` makes `umpv` on Nix a small `sh` shim
+that hands its arguments to `rendezvous`, in place of mpv's Python script.
+umpv, its desktop entry and anything else that calls `umpv` keep working and
+feed the same player. Only the `mpv` wrapper's last step changes: mpv itself
+is not rebuilt and comes from the binary cache, and yt-dlp and the PipeWire
+and OpenAL outputs stay as they are, so Python remains in mpv's closure
+through them. Install `rendezvous` beside it.
 
 ```nix
-nixpkgs.overlays = [ rendezvous.overlays.mpv-without-python ];
+nixpkgs.overlays = [ rendezvous.overlays.umpv-rendezvous ];
 environment.systemPackages = [ pkgs.mpv rendezvous.packages.${system}.default ];
 ```
 

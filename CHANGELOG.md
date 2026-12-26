@@ -14,9 +14,10 @@ deprecation period.
 
 ### Added
 
-- `overlays.mpv-without-python` (Nix): mpv without Python, for minimal
-  images. umpv becomes a shim that hands off to `rendezvous`, and the mpv
-  wrapper drops yt-dlp. A flake check fails if Python returns to the closure.
+- `overlays.umpv-rendezvous` (Nix): `umpv` becomes a shim that hands off to
+  `rendezvous`, replacing mpv's Python script. Only the `mpv` wrapper changes,
+  so mpv still comes from the binary cache. A flake check runs the shim and
+  fails if the overlay would rebuild mpv.
 
 ### Fixed
 

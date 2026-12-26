@@ -1,0 +1,36 @@
+# SPDX-FileCopyrightText: 2026 Mohamed Hammad <Mohamed.Hammad@SpacecraftSoftware.org>
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# R-407: the `umpv-rendezvous` overlay turns umpv into a shim to rendezvous.
+# The check fetches mpv's closure (about 1 GB) from the binary cache, so it
+# runs only when the overlay, its shim or the nixpkgs pin changes.
+name: umpv-rendezvous
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - flake.nix
+      - flake.lock
+      - nix/umpv-rendezvous.nix
+      - nix/umpv-shim.sh
+      - .github/workflows/umpv-rendezvous.yml
+  pull_request:
+    paths:
+      - flake.nix
+      - flake.lock
+      - nix/umpv-rendezvous.nix
+      - nix/umpv-shim.sh
+      - .github/workflows/umpv-rendezvous.yml
+
+permissions:
+  contents: read
+
+jobs:
+  umpv-rendezvous:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+      - name: umpv hands off to rendezvous, and mpv itself is not rebuilt
+        run: nix build .#checks.x86_64-linux.umpv-rendezvous -L
