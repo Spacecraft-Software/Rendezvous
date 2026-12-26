@@ -133,7 +133,6 @@ The §19.5 tailoring register. A clause not listed is applied in full.
 
 | Clause | Status | Justification | Date |
 |---|---|---|---|
-| CLI Standard Rule 1, `--format explore` | tailored | No TUI in v0.1; `explore` falls back to `json` with a `TUI_FALLBACK` warning | 2026-12-04 |
 | CLI Standard Rule 8, MCP surface | not-applicable | Five commands, under the ten-command threshold | 2026-12-04 |
 | §21 traceability matrix in CI | tailored | Requirement IDs are carried in test names (`r113_…`); a generated matrix is deferred | 2026-12-04 |
 | §11.6 theme resolution | tailored | Carries `steelbore`, `steelbore-high-contrast` and `steelbore-mono`; any other `SPACECRAFT_THEME` falls through to `steelbore` | 2026-12-04 |

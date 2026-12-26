@@ -393,7 +393,7 @@ const DIAGNOSTIC_CODES: &[(&str, &str, &str)] = &[
     (
         "TUI_FALLBACK",
         "warn",
-        "--format explore is unavailable; JSON was emitted",
+        "--format explore cannot open here (agent, CI, TERM=dumb, no terminal, accessible mode or a build without the tui feature); JSON was emitted",
     ),
     (
         "QUEUED",
@@ -555,10 +555,10 @@ pub(crate) fn describe(out: &Output) -> Result<(), AppError> {
         "global_flags": [
             "--json", "--format", "--fields", "--dry-run", "--verbose", "--quiet",
             "--no-color", "--color", "--help", "--version", "--absolute-time",
-            "--print0", "--yes", "--force", "--accessible", "--socket", "--launch-timeout"
+            "--print0", "-E", "--yes", "--force", "--accessible", "--socket", "--launch-timeout"
         ],
         "output_formats": ["json", "jsonl", "yaml", "csv", "explore"],
-        "explore_available": false,
+        "explore_available": cfg!(feature = "tui"),
         "mcp_available": false,
         "schema_command": "rendezvous schema",
         "context_files": ["AGENTS.md", "SKILL.md", "CONTRIBUTING.md"],

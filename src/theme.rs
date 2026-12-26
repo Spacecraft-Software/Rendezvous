@@ -17,6 +17,14 @@ pub(crate) struct Rgb(pub(crate) u8, pub(crate) u8, pub(crate) u8);
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct Theme {
     pub(crate) slug: &'static str,
+    /// Canvas fill (the TUI's background).
+    pub(crate) background: Rgb,
+    /// Panel fill; never a text color (§11.0.1).
+    pub(crate) surface: Rgb,
+    /// Borders and table headers.
+    pub(crate) border: Rgb,
+    /// The selected row.
+    pub(crate) focus: Rgb,
     pub(crate) error: Rgb,
     pub(crate) warning: Rgb,
     pub(crate) success: Rgb,
@@ -28,6 +36,10 @@ pub(crate) struct Theme {
 /// `[themes.steelbore]`.
 pub(crate) const STEELBORE: Theme = Theme {
     slug: "steelbore",
+    background: Rgb(0x00, 0x00, 0x27),
+    surface: Rgb(0x0E, 0x2A, 0x47),
+    border: Rgb(0x8A, 0x6C, 0xFF),
+    focus: Rgb(0xB4, 0xFF, 0x00),
     error: Rgb(0xFF, 0x3B, 0x3B),
     warning: Rgb(0xE4, 0x45, 0xFF),
     success: Rgb(0xB4, 0xFF, 0x00),
@@ -39,6 +51,10 @@ pub(crate) const STEELBORE: Theme = Theme {
 /// `[themes.steelbore-high-contrast]` — the accessible-mode sibling.
 pub(crate) const STEELBORE_HIGH_CONTRAST: Theme = Theme {
     slug: "steelbore-high-contrast",
+    background: Rgb(0x00, 0x00, 0x27),
+    surface: Rgb(0x0E, 0x2A, 0x47),
+    border: Rgb(0xB3, 0xA1, 0xFF),
+    focus: Rgb(0xB4, 0xFF, 0x00),
     error: Rgb(0xFF, 0x7A, 0x7A),
     warning: Rgb(0xEE, 0x7B, 0xFF),
     success: Rgb(0xB4, 0xFF, 0x00),

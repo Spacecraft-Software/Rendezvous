@@ -52,6 +52,7 @@ CI always sets it, so a missing mpv fails the run.
 | `src/control.rs` | The destructive commands: `queue remove`, `queue clear`, `player quit` |
 | `src/schema.rs` | Command table rendered as `schema` and `describe` |
 | `src/theme.rs` | The only place palette values appear |
+| `src/tui.rs` | `--format explore`: the `App` state machine (unit-tested, no terminal) and the ratatui drawing; behind the default `tui` feature, entered only after `output::explore_or_json` rules out agents, CI, `TERM=dumb`, non-TTYs and accessible mode |
 | `tests/cli.rs` | End-to-end tests; names carry requirement IDs |
 | `data/rendezvous.desktop` | The "Open with" entry (shipped in the release tarball) |
 | `data/completions/` | Generated shell completions; `RENDEZVOUS_UPDATE_COMPLETIONS=1 cargo test completions` after any CLI change, or the test fails |
@@ -150,7 +151,7 @@ Source: PRD v0.1 (Docs repo), maintainer decisions.
 | R-201 | Every CLI Standard §3 global flag shall be accepted | Uniform surface | M | I `cli.rs`, T `cli::tests` | verified |
 | R-202 | Output mode shall follow the §5 cascade with presence-based agent detection | Agent use | M | T `r202_*` | verified |
 | R-203 | `--json` shall emit one `metadata`+`data` document, compact when piped | Parseable output | M | T `r203_*` | verified |
-| R-204 | `--format` shall accept json, jsonl, yaml, csv; `explore` falls back with a warning | Format parity (tailored) | E | T `r204_*`, `output::tests` | verified |
+| R-204 | `--format` shall accept json, jsonl, yaml, csv, explore; `explore` falls back to json with a warning when it cannot open | Format parity | E | T `r204_*`, `output::tests` | verified |
 | R-205 | Errors shall be single-line JSON on stderr with a runnable `hint` | Tips-thinking | M | T `r205_*` | verified |
 | R-206 | Exit codes shall follow the canonical map plus 6 and 7, declared in `schema` | Agent control flow | M | T `schema::tests`, `r208_*` | verified |
 | R-207 | `queue list` and `player status` shall honour `--fields` | Token economy | E | T `r207_*`, `r113_*` | verified |
@@ -169,6 +170,7 @@ Source: PRD v0.1 (Docs repo), maintainer decisions.
 | R-402 | `queue remove <index>` and `queue clear` shall carry the same safeguards; removal re-finds entries by mpv id | CLI Standard destructive-action rules | M | T `r402_*` | verified |
 | R-403 | Shell completions shall ship for Bash, Nushell and PowerShell, generated from the CLI and checked for staleness (Ion dropped: no programmable completion; maintainer decision 2026-12-26) | CLI Standard shell compatibility | E | T `cli::completions`; Bash, Nushell and PowerShell smoke-tested; zsh, fish and Elvish generated too | verified |
 | R-406 | Bravais shall offer Rendezvous as an optional videoPlayer / audioPlayer default handler (optional) | Desktop use | O | T Bravais #416: catalog entries `rendezvous` / `rendezvous-audio`; with them selected, `video/mp4`, `video/x-matroska` and `audio/flac` bind to `rendezvous.desktop` and the package installs; defaults unchanged | verified |
+| R-405 | `--format explore` / `-E` shall open a TUI (dual CUA+Vim keys, filter, sort, detail, export, selection to stdout) only with a person at a terminal, else fall back to json with `TUI_FALLBACK` (optional) | CLI Standard tui-explore | O | T `tui::tests`, `r204_*`; pty-driven run 2026-12-26 against a live player: filter+select printed the record, `:q`/Ctrl+C left stdout empty, sort, help and export worked, alt screen restored; agent, `TERM=dumb` and non-TTY fallbacks seen | verified |
 | R-407 | A Nix overlay shall replace umpv with a shim to `rendezvous`, leaving the rest of mpv and its Python dependencies as they are (optional; scope narrowed by maintainer decision 2026-12-26) | Drop the Python umpv | O | T `checks.umpv-rendezvous` (shim installed, arguments and `MPV` passed through, no-file call runs `player start`, mpv-unwrapped not rebuilt), `r407_player_start_is_idempotent`; end-to-end run 2026-12-26: two `umpv` calls fed one player running the wrapped mpv | verified |
 
 **R-304 notes.** The Arch container is rootless podman with one UID

@@ -14,6 +14,15 @@ deprecation period.
 
 ### Added
 
+- `--format explore` (short alias `-E`) opens an interactive table over the
+  result, for example `rendezvous queue list -E` (R-405). Arrow keys and Vim
+  keys both work: `/` filters, `s` sorts the focused column, Enter shows every
+  field and Enter again prints that record as JSON on stdout, `e` exports the
+  view, `q` quits. Without a person at a terminal (an agent environment, `CI`,
+  `TERM=dumb`, stdin, stdout or stderr not a terminal, accessible mode) it falls back
+  to `--format json` with a `TUI_FALLBACK` warning that now says why. The TUI
+  sits behind the default `tui` Cargo feature; `--no-default-features` builds
+  without it.
 - `player start` makes sure a player is running, starting an empty one when
   none is listening and doing nothing when one is (umpv's behavior when
   called without files). `--dry-run` reports `would_start`.

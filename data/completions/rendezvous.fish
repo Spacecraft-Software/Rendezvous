@@ -1,6 +1,6 @@
 # Print an optspec for argparse to handle cmd's options that are independent of any subcommand.
 function __fish_rendezvous_global_optspecs
-    string join \n json format= fields= dry-run v/verbose q/quiet no-color color= absolute-time 0/print0 yes version accessible socket= launch-timeout= h/help
+    string join \n json format= E fields= dry-run v/verbose q/quiet no-color color= absolute-time 0/print0 yes version accessible socket= launch-timeout= h/help
 end
 
 function __fish_rendezvous_needs_command
@@ -32,6 +32,7 @@ auto\t''"
 complete -c rendezvous -n "__fish_rendezvous_needs_command" -l socket -d 'Socket path. Default: umpv\'s (`$UMPV_SOCKET_DIR`, `$XDG_RUNTIME_DIR`, `$HOME` or `$TMPDIR`, plus `/.umpv`). An override is not shared with umpv' -r -F
 complete -c rendezvous -n "__fish_rendezvous_needs_command" -l launch-timeout -d 'How long to wait for the launch lock and a new player\'s socket (ISO 8601 duration, at most PT60S)' -r
 complete -c rendezvous -n "__fish_rendezvous_needs_command" -l json -d 'Alias for `--format json`'
+complete -c rendezvous -n "__fish_rendezvous_needs_command" -s E -d 'Alias for `--format explore`: browse the result in a table'
 complete -c rendezvous -n "__fish_rendezvous_needs_command" -l dry-run -d 'Show what would happen without doing it'
 complete -c rendezvous -n "__fish_rendezvous_needs_command" -s v -l verbose -d 'Show every diagnostic, including `[INFO]` narration'
 complete -c rendezvous -n "__fish_rendezvous_needs_command" -s q -l quiet -d 'Show errors only'
@@ -55,6 +56,7 @@ auto\t''"
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand queue; and not __fish_seen_subcommand_from add list remove clear help" -l socket -d 'Socket path. Default: umpv\'s (`$UMPV_SOCKET_DIR`, `$XDG_RUNTIME_DIR`, `$HOME` or `$TMPDIR`, plus `/.umpv`). An override is not shared with umpv' -r -F
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand queue; and not __fish_seen_subcommand_from add list remove clear help" -l launch-timeout -d 'How long to wait for the launch lock and a new player\'s socket (ISO 8601 duration, at most PT60S)' -r
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand queue; and not __fish_seen_subcommand_from add list remove clear help" -l json -d 'Alias for `--format json`'
+complete -c rendezvous -n "__fish_rendezvous_using_subcommand queue; and not __fish_seen_subcommand_from add list remove clear help" -s E -d 'Alias for `--format explore`: browse the result in a table'
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand queue; and not __fish_seen_subcommand_from add list remove clear help" -l dry-run -d 'Show what would happen without doing it'
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand queue; and not __fish_seen_subcommand_from add list remove clear help" -s v -l verbose -d 'Show every diagnostic, including `[INFO]` narration'
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand queue; and not __fish_seen_subcommand_from add list remove clear help" -s q -l quiet -d 'Show errors only'
@@ -82,6 +84,7 @@ complete -c rendezvous -n "__fish_rendezvous_using_subcommand queue; and __fish_
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand queue; and __fish_seen_subcommand_from add" -l launch-timeout -d 'How long to wait for the launch lock and a new player\'s socket (ISO 8601 duration, at most PT60S)' -r
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand queue; and __fish_seen_subcommand_from add" -l strict -d 'Fail when any local target is missing, instead of skipping it'
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand queue; and __fish_seen_subcommand_from add" -l json -d 'Alias for `--format json`'
+complete -c rendezvous -n "__fish_rendezvous_using_subcommand queue; and __fish_seen_subcommand_from add" -s E -d 'Alias for `--format explore`: browse the result in a table'
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand queue; and __fish_seen_subcommand_from add" -l dry-run -d 'Show what would happen without doing it'
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand queue; and __fish_seen_subcommand_from add" -s v -l verbose -d 'Show every diagnostic, including `[INFO]` narration'
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand queue; and __fish_seen_subcommand_from add" -s q -l quiet -d 'Show errors only'
@@ -100,6 +103,7 @@ auto\t''"
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand queue; and __fish_seen_subcommand_from list" -l socket -d 'Socket path. Default: umpv\'s (`$UMPV_SOCKET_DIR`, `$XDG_RUNTIME_DIR`, `$HOME` or `$TMPDIR`, plus `/.umpv`). An override is not shared with umpv' -r -F
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand queue; and __fish_seen_subcommand_from list" -l launch-timeout -d 'How long to wait for the launch lock and a new player\'s socket (ISO 8601 duration, at most PT60S)' -r
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand queue; and __fish_seen_subcommand_from list" -l json -d 'Alias for `--format json`'
+complete -c rendezvous -n "__fish_rendezvous_using_subcommand queue; and __fish_seen_subcommand_from list" -s E -d 'Alias for `--format explore`: browse the result in a table'
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand queue; and __fish_seen_subcommand_from list" -l dry-run -d 'Show what would happen without doing it'
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand queue; and __fish_seen_subcommand_from list" -s v -l verbose -d 'Show every diagnostic, including `[INFO]` narration'
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand queue; and __fish_seen_subcommand_from list" -s q -l quiet -d 'Show errors only'
@@ -118,6 +122,7 @@ auto\t''"
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand queue; and __fish_seen_subcommand_from remove" -l socket -d 'Socket path. Default: umpv\'s (`$UMPV_SOCKET_DIR`, `$XDG_RUNTIME_DIR`, `$HOME` or `$TMPDIR`, plus `/.umpv`). An override is not shared with umpv' -r -F
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand queue; and __fish_seen_subcommand_from remove" -l launch-timeout -d 'How long to wait for the launch lock and a new player\'s socket (ISO 8601 duration, at most PT60S)' -r
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand queue; and __fish_seen_subcommand_from remove" -l json -d 'Alias for `--format json`'
+complete -c rendezvous -n "__fish_rendezvous_using_subcommand queue; and __fish_seen_subcommand_from remove" -s E -d 'Alias for `--format explore`: browse the result in a table'
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand queue; and __fish_seen_subcommand_from remove" -l dry-run -d 'Show what would happen without doing it'
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand queue; and __fish_seen_subcommand_from remove" -s v -l verbose -d 'Show every diagnostic, including `[INFO]` narration'
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand queue; and __fish_seen_subcommand_from remove" -s q -l quiet -d 'Show errors only'
@@ -136,6 +141,7 @@ auto\t''"
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand queue; and __fish_seen_subcommand_from clear" -l socket -d 'Socket path. Default: umpv\'s (`$UMPV_SOCKET_DIR`, `$XDG_RUNTIME_DIR`, `$HOME` or `$TMPDIR`, plus `/.umpv`). An override is not shared with umpv' -r -F
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand queue; and __fish_seen_subcommand_from clear" -l launch-timeout -d 'How long to wait for the launch lock and a new player\'s socket (ISO 8601 duration, at most PT60S)' -r
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand queue; and __fish_seen_subcommand_from clear" -l json -d 'Alias for `--format json`'
+complete -c rendezvous -n "__fish_rendezvous_using_subcommand queue; and __fish_seen_subcommand_from clear" -s E -d 'Alias for `--format explore`: browse the result in a table'
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand queue; and __fish_seen_subcommand_from clear" -l dry-run -d 'Show what would happen without doing it'
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand queue; and __fish_seen_subcommand_from clear" -s v -l verbose -d 'Show every diagnostic, including `[INFO]` narration'
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand queue; and __fish_seen_subcommand_from clear" -s q -l quiet -d 'Show errors only'
@@ -159,6 +165,7 @@ auto\t''"
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand player; and not __fish_seen_subcommand_from status start quit help" -l socket -d 'Socket path. Default: umpv\'s (`$UMPV_SOCKET_DIR`, `$XDG_RUNTIME_DIR`, `$HOME` or `$TMPDIR`, plus `/.umpv`). An override is not shared with umpv' -r -F
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand player; and not __fish_seen_subcommand_from status start quit help" -l launch-timeout -d 'How long to wait for the launch lock and a new player\'s socket (ISO 8601 duration, at most PT60S)' -r
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand player; and not __fish_seen_subcommand_from status start quit help" -l json -d 'Alias for `--format json`'
+complete -c rendezvous -n "__fish_rendezvous_using_subcommand player; and not __fish_seen_subcommand_from status start quit help" -s E -d 'Alias for `--format explore`: browse the result in a table'
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand player; and not __fish_seen_subcommand_from status start quit help" -l dry-run -d 'Show what would happen without doing it'
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand player; and not __fish_seen_subcommand_from status start quit help" -s v -l verbose -d 'Show every diagnostic, including `[INFO]` narration'
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand player; and not __fish_seen_subcommand_from status start quit help" -s q -l quiet -d 'Show errors only'
@@ -181,6 +188,7 @@ auto\t''"
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand player; and __fish_seen_subcommand_from status" -l socket -d 'Socket path. Default: umpv\'s (`$UMPV_SOCKET_DIR`, `$XDG_RUNTIME_DIR`, `$HOME` or `$TMPDIR`, plus `/.umpv`). An override is not shared with umpv' -r -F
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand player; and __fish_seen_subcommand_from status" -l launch-timeout -d 'How long to wait for the launch lock and a new player\'s socket (ISO 8601 duration, at most PT60S)' -r
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand player; and __fish_seen_subcommand_from status" -l json -d 'Alias for `--format json`'
+complete -c rendezvous -n "__fish_rendezvous_using_subcommand player; and __fish_seen_subcommand_from status" -s E -d 'Alias for `--format explore`: browse the result in a table'
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand player; and __fish_seen_subcommand_from status" -l dry-run -d 'Show what would happen without doing it'
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand player; and __fish_seen_subcommand_from status" -s v -l verbose -d 'Show every diagnostic, including `[INFO]` narration'
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand player; and __fish_seen_subcommand_from status" -s q -l quiet -d 'Show errors only'
@@ -199,6 +207,7 @@ auto\t''"
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand player; and __fish_seen_subcommand_from start" -l socket -d 'Socket path. Default: umpv\'s (`$UMPV_SOCKET_DIR`, `$XDG_RUNTIME_DIR`, `$HOME` or `$TMPDIR`, plus `/.umpv`). An override is not shared with umpv' -r -F
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand player; and __fish_seen_subcommand_from start" -l launch-timeout -d 'How long to wait for the launch lock and a new player\'s socket (ISO 8601 duration, at most PT60S)' -r
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand player; and __fish_seen_subcommand_from start" -l json -d 'Alias for `--format json`'
+complete -c rendezvous -n "__fish_rendezvous_using_subcommand player; and __fish_seen_subcommand_from start" -s E -d 'Alias for `--format explore`: browse the result in a table'
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand player; and __fish_seen_subcommand_from start" -l dry-run -d 'Show what would happen without doing it'
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand player; and __fish_seen_subcommand_from start" -s v -l verbose -d 'Show every diagnostic, including `[INFO]` narration'
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand player; and __fish_seen_subcommand_from start" -s q -l quiet -d 'Show errors only'
@@ -217,6 +226,7 @@ auto\t''"
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand player; and __fish_seen_subcommand_from quit" -l socket -d 'Socket path. Default: umpv\'s (`$UMPV_SOCKET_DIR`, `$XDG_RUNTIME_DIR`, `$HOME` or `$TMPDIR`, plus `/.umpv`). An override is not shared with umpv' -r -F
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand player; and __fish_seen_subcommand_from quit" -l launch-timeout -d 'How long to wait for the launch lock and a new player\'s socket (ISO 8601 duration, at most PT60S)' -r
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand player; and __fish_seen_subcommand_from quit" -l json -d 'Alias for `--format json`'
+complete -c rendezvous -n "__fish_rendezvous_using_subcommand player; and __fish_seen_subcommand_from quit" -s E -d 'Alias for `--format explore`: browse the result in a table'
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand player; and __fish_seen_subcommand_from quit" -l dry-run -d 'Show what would happen without doing it'
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand player; and __fish_seen_subcommand_from quit" -s v -l verbose -d 'Show every diagnostic, including `[INFO]` narration'
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand player; and __fish_seen_subcommand_from quit" -s q -l quiet -d 'Show errors only'
@@ -239,6 +249,7 @@ auto\t''"
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand schema" -l socket -d 'Socket path. Default: umpv\'s (`$UMPV_SOCKET_DIR`, `$XDG_RUNTIME_DIR`, `$HOME` or `$TMPDIR`, plus `/.umpv`). An override is not shared with umpv' -r -F
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand schema" -l launch-timeout -d 'How long to wait for the launch lock and a new player\'s socket (ISO 8601 duration, at most PT60S)' -r
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand schema" -l json -d 'Alias for `--format json`'
+complete -c rendezvous -n "__fish_rendezvous_using_subcommand schema" -s E -d 'Alias for `--format explore`: browse the result in a table'
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand schema" -l dry-run -d 'Show what would happen without doing it'
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand schema" -s v -l verbose -d 'Show every diagnostic, including `[INFO]` narration'
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand schema" -s q -l quiet -d 'Show errors only'
@@ -257,6 +268,7 @@ auto\t''"
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand describe" -l socket -d 'Socket path. Default: umpv\'s (`$UMPV_SOCKET_DIR`, `$XDG_RUNTIME_DIR`, `$HOME` or `$TMPDIR`, plus `/.umpv`). An override is not shared with umpv' -r -F
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand describe" -l launch-timeout -d 'How long to wait for the launch lock and a new player\'s socket (ISO 8601 duration, at most PT60S)' -r
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand describe" -l json -d 'Alias for `--format json`'
+complete -c rendezvous -n "__fish_rendezvous_using_subcommand describe" -s E -d 'Alias for `--format explore`: browse the result in a table'
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand describe" -l dry-run -d 'Show what would happen without doing it'
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand describe" -s v -l verbose -d 'Show every diagnostic, including `[INFO]` narration'
 complete -c rendezvous -n "__fish_rendezvous_using_subcommand describe" -s q -l quiet -d 'Show errors only'

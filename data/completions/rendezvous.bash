@@ -128,7 +128,7 @@ _rendezvous() {
 
     case "${cmd}" in
         rendezvous)
-            opts="-v -q -0 -h --json --format --fields --dry-run --verbose --quiet --no-color --color --absolute-time --print0 --force --yes --version --accessible --socket --launch-timeout --help queue player schema describe help"
+            opts="-E -v -q -0 -h --json --format --fields --dry-run --verbose --quiet --no-color --color --absolute-time --print0 --force --yes --version --accessible --socket --launch-timeout --help queue player schema describe help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 1 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -162,7 +162,7 @@ _rendezvous() {
             return 0
             ;;
         rendezvous__subcmd__describe)
-            opts="-v -q -0 -h --json --format --fields --dry-run --verbose --quiet --no-color --color --absolute-time --print0 --force --yes --version --accessible --socket --launch-timeout --help"
+            opts="-E -v -q -0 -h --json --format --fields --dry-run --verbose --quiet --no-color --color --absolute-time --print0 --force --yes --version --accessible --socket --launch-timeout --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -378,7 +378,7 @@ _rendezvous() {
             return 0
             ;;
         rendezvous__subcmd__player)
-            opts="-v -q -0 -h --json --format --fields --dry-run --verbose --quiet --no-color --color --absolute-time --print0 --force --yes --version --accessible --socket --launch-timeout --help status start quit help"
+            opts="-E -v -q -0 -h --json --format --fields --dry-run --verbose --quiet --no-color --color --absolute-time --print0 --force --yes --version --accessible --socket --launch-timeout --help status start quit help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -482,7 +482,7 @@ _rendezvous() {
             return 0
             ;;
         rendezvous__subcmd__player__subcmd__quit)
-            opts="-v -q -0 -h --json --format --fields --dry-run --verbose --quiet --no-color --color --absolute-time --print0 --force --yes --version --accessible --socket --launch-timeout --help"
+            opts="-E -v -q -0 -h --json --format --fields --dry-run --verbose --quiet --no-color --color --absolute-time --print0 --force --yes --version --accessible --socket --launch-timeout --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -516,7 +516,7 @@ _rendezvous() {
             return 0
             ;;
         rendezvous__subcmd__player__subcmd__start)
-            opts="-v -q -0 -h --json --format --fields --dry-run --verbose --quiet --no-color --color --absolute-time --print0 --force --yes --version --accessible --socket --launch-timeout --help"
+            opts="-E -v -q -0 -h --json --format --fields --dry-run --verbose --quiet --no-color --color --absolute-time --print0 --force --yes --version --accessible --socket --launch-timeout --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -550,7 +550,7 @@ _rendezvous() {
             return 0
             ;;
         rendezvous__subcmd__player__subcmd__status)
-            opts="-v -q -0 -h --json --format --fields --dry-run --verbose --quiet --no-color --color --absolute-time --print0 --force --yes --version --accessible --socket --launch-timeout --help"
+            opts="-E -v -q -0 -h --json --format --fields --dry-run --verbose --quiet --no-color --color --absolute-time --print0 --force --yes --version --accessible --socket --launch-timeout --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -584,7 +584,7 @@ _rendezvous() {
             return 0
             ;;
         rendezvous__subcmd__queue)
-            opts="-v -q -0 -h --json --format --fields --dry-run --verbose --quiet --no-color --color --absolute-time --print0 --force --yes --version --accessible --socket --launch-timeout --help add list remove clear help"
+            opts="-E -v -q -0 -h --json --format --fields --dry-run --verbose --quiet --no-color --color --absolute-time --print0 --force --yes --version --accessible --socket --launch-timeout --help add list remove clear help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -618,7 +618,7 @@ _rendezvous() {
             return 0
             ;;
         rendezvous__subcmd__queue__subcmd__add)
-            opts="-v -q -0 -h --mode --strict --json --format --fields --dry-run --verbose --quiet --no-color --color --absolute-time --print0 --force --yes --version --accessible --socket --launch-timeout --help"
+            opts="-E -v -q -0 -h --mode --strict --json --format --fields --dry-run --verbose --quiet --no-color --color --absolute-time --print0 --force --yes --version --accessible --socket --launch-timeout --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -656,7 +656,7 @@ _rendezvous() {
             return 0
             ;;
         rendezvous__subcmd__queue__subcmd__clear)
-            opts="-v -q -0 -h --json --format --fields --dry-run --verbose --quiet --no-color --color --absolute-time --print0 --force --yes --version --accessible --socket --launch-timeout --help"
+            opts="-E -v -q -0 -h --json --format --fields --dry-run --verbose --quiet --no-color --color --absolute-time --print0 --force --yes --version --accessible --socket --launch-timeout --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -774,7 +774,7 @@ _rendezvous() {
             return 0
             ;;
         rendezvous__subcmd__queue__subcmd__list)
-            opts="-v -q -0 -h --json --format --fields --dry-run --verbose --quiet --no-color --color --absolute-time --print0 --force --yes --version --accessible --socket --launch-timeout --help"
+            opts="-E -v -q -0 -h --json --format --fields --dry-run --verbose --quiet --no-color --color --absolute-time --print0 --force --yes --version --accessible --socket --launch-timeout --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -808,7 +808,7 @@ _rendezvous() {
             return 0
             ;;
         rendezvous__subcmd__queue__subcmd__remove)
-            opts="-v -q -0 -h --json --format --fields --dry-run --verbose --quiet --no-color --color --absolute-time --print0 --force --yes --version --accessible --socket --launch-timeout --help"
+            opts="-E -v -q -0 -h --json --format --fields --dry-run --verbose --quiet --no-color --color --absolute-time --print0 --force --yes --version --accessible --socket --launch-timeout --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 3 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -842,7 +842,7 @@ _rendezvous() {
             return 0
             ;;
         rendezvous__subcmd__schema)
-            opts="-v -q -0 -h --json --format --fields --dry-run --verbose --quiet --no-color --color --absolute-time --print0 --force --yes --version --accessible --socket --launch-timeout --help"
+            opts="-E -v -q -0 -h --json --format --fields --dry-run --verbose --quiet --no-color --color --absolute-time --print0 --force --yes --version --accessible --socket --launch-timeout --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
