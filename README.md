@@ -44,6 +44,11 @@ Shell completions for Bash, zsh, fish, Nushell, PowerShell and Elvish are in
 - **Socket:** the first set of `$UMPV_SOCKET_DIR`, `$XDG_RUNTIME_DIR`, `$HOME`,
   `$TMPDIR`, plus `/.umpv` — exactly umpv's rule. `--socket` /
   `RENDEZVOUS_SOCKET` override it, and the player is then not shared with umpv.
+  On Windows it is mpv's named pipe `\\.\pipe\umpv`, whatever the
+  environment says, as umpv does there; `--socket` takes another pipe name.
+  The launch lock then lives in the temporary directory, and a pipe never
+  goes stale. In `MPV`, quote Windows paths (`'C:\mpv\mpv.exe'`) so their
+  backslashes survive the shell-word split.
 - **Launch:** `mpv --profile=builtin-pseudo-gui --input-ipc-server=<socket> --
   <targets…>`, as umpv does. `MPV` names the mpv program and extra options
   (shell-word split), used only when Rendezvous starts the player.
