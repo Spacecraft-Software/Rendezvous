@@ -20,9 +20,13 @@ categories = ["command-line-utilities", "multimedia"]
 clap = { version = "4", features = ["derive", "env", "wrap_help"] }
 jiff = "0.2"
 ratatui = { version = "0.30.2", default-features = false, features = ["crossterm"], optional = true }
-rustix = { version = "1", features = ["fs", "process"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 shell-words = "1"
+
+# Socket ownership checks and O_NOFOLLOW; Windows uses a named pipe instead
+# (R-404) and needs neither.
+[target.'cfg(unix)'.dependencies]
+rustix = { version = "1", features = ["fs", "process"] }
 
 # Release profile (Standard §3.2 — every applied and disabled flag is noted).
 #   applied:  lto = "fat", codegen-units = 1, strip = "symbols", opt-level = 3.

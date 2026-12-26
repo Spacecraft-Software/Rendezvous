@@ -6,8 +6,12 @@
 use std::ffi::OsString;
 use std::fs::{File, OpenOptions, TryLockError};
 use std::io;
+#[cfg(unix)]
 use std::os::unix::fs::OpenOptionsExt;
+#[cfg(unix)]
 use std::os::unix::process::CommandExt;
+#[cfg(windows)]
+use std::os::windows::process::CommandExt;
 use std::process::{Command, Stdio};
 use std::thread;
 use std::time::{Duration, Instant};
@@ -20,6 +24,11 @@ use crate::socket::{self, SocketPath, State};
 /// launch responsive (mpv usually opens its socket within 50–150 ms) while
 /// costing at most a few hundred wake-ups over a five-second timeout.
 const POLL_INTERVAL: Duration = Duration::from_millis(10);
+
+/// Windows `CREATE_NEW_PROCESS_GROUP`: a Ctrl-C in the launching console
+/// does not reach the player, as `process_group(0)` does on Unix.
+#[cfg(windows)]
+const CREATE_NEW_PROCESS_GROUP: u32 = 0x0000_0200;
 
 /// mpv's own profile for "started from a GUI": forces a window, quits when
 /// the playlist ends (`idle=once`), and keeps the terminal out of it. umpv
@@ -97,25 +106,23 @@ pub(crate) fn join_or_launch(
 /// Takes the exclusive launch lock, polling until `deadline`.
 fn acquire_lock(sock: &SocketPath, deadline: Instant) -> Result<File, AppError> {
     let path = sock.lock_path();
-    let nofollow = i32::try_from(rustix::fs::OFlags::NOFOLLOW.bits()).unwrap_or(0);
-    let file = OpenOptions::new()
-        .read(true)
-        .write(true)
-        .create(true)
-        .truncate(false)
-        .mode(0o600)
-        .custom_flags(nofollow)
-        .open(&path)
-        .map_err(|e| {
-            AppError::new(
-                ErrorCode::PermissionDenied,
-                format!(
-                    "cannot open launch lock `{}`: {e}",
-                    crate::error::sanitize(&path.to_string_lossy())
-                ),
-                format!("ls -l '{}'", path.to_string_lossy()),
-            )
-        })?;
+    let mut options = OpenOptions::new();
+    options.read(true).write(true).create(true).truncate(false);
+    #[cfg(unix)]
+    {
+        let nofollow = i32::try_from(rustix::fs::OFlags::NOFOLLOW.bits()).unwrap_or(0);
+        options.mode(0o600).custom_flags(nofollow)
+    };
+    let file = options.open(&path).map_err(|e| {
+        AppError::new(
+            ErrorCode::PermissionDenied,
+            format!(
+                "cannot open launch lock `{}`: {e}",
+                crate::error::sanitize(&path.to_string_lossy())
+            ),
+            format!("ls -l '{}'", path.to_string_lossy()),
+        )
+    })?;
     let meta = file.metadata().map_err(|e| {
         AppError::new(
             ErrorCode::InternalError,
@@ -196,10 +203,13 @@ fn spawn_mpv(sock: &SocketPath, targets: &[String], deadline: Instant) -> Result
         .args(targets)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        // Own process group: a Ctrl-C in the launching terminal does not
-        // reach the player. No `unsafe` pre_exec/setsid is needed for that.
-        .process_group(0);
+        .stderr(Stdio::null());
+    // Own process group: a Ctrl-C in the launching terminal does not reach
+    // the player. No `unsafe` pre_exec/setsid is needed for that.
+    #[cfg(unix)]
+    command.process_group(0);
+    #[cfg(windows)]
+    command.creation_flags(CREATE_NEW_PROCESS_GROUP);
 
     let program_text = program.to_string_lossy().into_owned();
     let mut child = command.spawn().map_err(|e| {
