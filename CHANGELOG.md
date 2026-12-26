@@ -19,7 +19,7 @@ deprecation period.
   keys both work: `/` filters, `s` sorts the focused column, Enter shows every
   field and Enter again prints that record as JSON on stdout, `e` exports the
   view, `q` quits. Without a person at a terminal (an agent environment, `CI`,
-  `TERM=dumb`, stdin or stdout not a terminal, accessible mode) it falls back
+  `TERM=dumb`, stdin, stdout or stderr not a terminal, accessible mode) it falls back
   to `--format json` with a `TUI_FALLBACK` warning that now says why. The TUI
   sits behind the default `tui` Cargo feature; `--no-default-features` builds
   without it.

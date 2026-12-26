@@ -483,8 +483,10 @@ fn explore_or_json(
         "CI is set"
     } else if std::env::var_os("TERM").is_some_and(|v| v == OsStr::new("dumb")) {
         "TERM is dumb"
-    } else if !stdout_tty || !io::stdin().is_terminal() {
-        "stdin or stdout is not a terminal"
+    } else if !stdout_tty || !io::stdin().is_terminal() || !io::stderr().is_terminal() {
+        // The table draws on stderr, reads keys from stdin and prints the
+        // selection on stdout: all three must be the terminal.
+        "stdin, stdout or stderr is not a terminal"
     } else if inputs.accessible || a11y_env() {
         // A full-screen table is hostile to screen readers (Standard §18):
         // accessible mode keeps the linear outputs.

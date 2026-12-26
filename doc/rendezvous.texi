@@ -216,7 +216,7 @@ Quit without printing anything.  @kbd{?} or @kbd{F1} lists the keys.
 
 The table only opens with a person at a terminal.  With @env{AI_AGENT} or
 @env{AGENT} set, with @env{CI} set, with @env{TERM} set to @code{dumb},
-when stdin or stdout is not a terminal, or in accessible mode (a
+when stdin, stdout or standard error is not a terminal, or in accessible mode (a
 full-screen table does not suit a screen reader), Rendezvous prints JSON
 instead and warns with @code{TUI_FALLBACK}, naming the reason.  Colors
 follow the theme and @env{NO_COLOR}.  A build without the default
