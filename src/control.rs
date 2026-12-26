@@ -15,7 +15,7 @@ use serde_json::{Map, Value, json};
 use crate::commands::{Ctx, confirm, not_running, playlist_records};
 use crate::error::{AppError, ErrorCode, sanitize};
 use crate::ipc::Client;
-use crate::launch;
+use crate::launch::{self, Outcome};
 use crate::output::Severity;
 
 /// How often `player quit` checks whether the socket has gone.
@@ -272,6 +272,42 @@ fn finish(ctx: &Ctx<'_>, verb: &str, entries: Vec<Value>) -> Result<(), AppError
 }
 
 /// `player quit`. Quitting when no player runs succeeds and says so.
+/// `player start`: an empty player if none is listening, else nothing.
+/// What umpv does when called without files.
+pub(crate) fn player_start(ctx: &Ctx<'_>) -> Result<(), AppError> {
+    let mut data = base(ctx);
+    let render = |data: &Value, w: &mut dyn Write| -> std::io::Result<()> {
+        for (k, v) in data.as_object().into_iter().flatten() {
+            let text = v.as_str().map_or_else(|| v.to_string(), sanitize);
+            writeln!(w, "{k}: {text}")?;
+        }
+        Ok(())
+    };
+    if ctx.dry_run {
+        let running = launch::probe(&ctx.sock)?.is_some();
+        data.insert(
+            "action".into(),
+            if running {
+                "already_running"
+            } else {
+                "would_start"
+            }
+            .into(),
+        );
+        return ctx.out.data(Value::Object(data), render);
+    }
+    let action = match launch::join_or_launch(&ctx.sock, &[], ctx.launch_timeout)? {
+        Outcome::Joined(_) | Outcome::JoinedAfterWait(_) => "already_running",
+        Outcome::Launched { pid, stale_removed } => {
+            data.insert("pid".into(), pid.into());
+            data.insert("stale_removed".into(), stale_removed.into());
+            "started"
+        }
+    };
+    data.insert("action".into(), action.into());
+    ctx.out.data(Value::Object(data), render)
+}
+
 pub(crate) fn player_quit(ctx: &Ctx<'_>) -> Result<(), AppError> {
     let mut data = base(ctx);
     let render = |data: &Value, w: &mut dyn Write| -> std::io::Result<()> {

@@ -165,6 +165,9 @@ fn dispatch(cli: &Cli, out: &Output, socket_from_flag: bool) -> Result<(), AppEr
         Some(Noun::Player {
             verb: PlayerVerb::Quit,
         }) => control::player_quit(&ctx()?),
+        Some(Noun::Player {
+            verb: PlayerVerb::Start,
+        }) => control::player_start(&ctx()?),
         None => commands::queue_add(&ctx()?, Mode::Append, false, &cli.targets),
     }
 }
@@ -235,7 +238,7 @@ fn help_hint(args: &[OsString]) -> String {
     let nouns = ["queue", "player", "schema", "describe"];
     if let Some(noun) = words.iter().find(|w| nouns.contains(&w.as_str())) {
         path.push(noun);
-        let verbs = ["add", "list", "remove", "clear", "status", "quit"];
+        let verbs = ["add", "list", "remove", "clear", "status", "start", "quit"];
         if let Some(verb) = words.iter().find(|w| verbs.contains(&w.as_str())) {
             path.push(verb);
         }

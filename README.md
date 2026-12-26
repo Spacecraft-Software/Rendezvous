@@ -59,7 +59,8 @@ Shell completions for Bash, zsh, fish, Nushell, PowerShell and Elvish are in
 The flake's `overlays.umpv-rendezvous` makes `umpv` on Nix a small `sh` shim
 that hands its arguments to `rendezvous`, in place of mpv's Python script.
 umpv, its desktop entry and anything else that calls `umpv` keep working and
-feed the same player. Only the `mpv` wrapper's last step changes: mpv itself
+feed the same player; called without files it runs `rendezvous player
+start`, as umpv starts an empty player. Only the `mpv` wrapper's last step changes: mpv itself
 is not rebuilt and comes from the binary cache, and yt-dlp and the PipeWire
 and OpenAL outputs stay as they are, so Python remains in mpv's closure
 through them. Install `rendezvous` beside it.

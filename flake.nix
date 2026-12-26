@@ -77,6 +77,10 @@
               diff want seen
               env -u MPV ${pkgs.runtimeShell} "$umpv" x
               grep -qx 'MPV=${swapped.mpv}/bin/mpv' seen
+              # No files: only make sure a player runs, as umpv does.
+              ${pkgs.runtimeShell} "$umpv"
+              printf '%s\n' "MPV=${swapped.mpv}/bin/mpv" --quiet player start > want
+              diff want seen
               touch "$out"
             '';
         }

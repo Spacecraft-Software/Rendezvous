@@ -71,6 +71,16 @@ terminal. Succeeds when no player is running.
 Project: https://Rendezvous.SpacecraftSoftware.org/
 Maintained by Mohamed Hammad <Mohamed.Hammad@SpacecraftSoftware.org>";
 
+const START_HELP: &str = "Examples:
+  rendezvous player start
+  rendezvous player start --json
+
+Starts an empty player when none is listening, as umpv does with no files;
+does nothing when one is. Safe to run repeatedly.
+
+Project: https://Rendezvous.SpacecraftSoftware.org/
+Maintained by Mohamed Hammad <Mohamed.Hammad@SpacecraftSoftware.org>";
+
 const STATUS_HELP: &str = "Examples:
   rendezvous player status
   rendezvous player status --json --fields running,socket
@@ -235,6 +245,9 @@ pub(crate) enum PlayerVerb {
     /// Whether a player is running, its socket, version and queue length.
     #[command(after_help = STATUS_HELP)]
     Status,
+    /// Make sure a player is running, starting an empty one if needed.
+    #[command(after_help = START_HELP)]
+    Start,
     /// Stop the running player; its playlist is lost. Destructive.
     #[command(after_help = QUIT_HELP)]
     Quit,
@@ -295,6 +308,7 @@ mod tests {
             REMOVE_HELP,
             CLEAR_HELP,
             QUIT_HELP,
+            START_HELP,
             STATUS_HELP,
             SCHEMA_HELP,
             DESCRIBE_HELP,

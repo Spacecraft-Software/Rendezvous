@@ -12,4 +12,9 @@ command -v rendezvous >/dev/null 2>&1 || {
     echo "umpv: this umpv hands off to rendezvous, which is not on PATH" >&2
     exit 127
 }
+# Without files, umpv only makes sure a player is running (an empty one
+# when none is): that is how the umpv desktop entry starts from a menu.
+if [ "$#" -eq 0 ]; then
+    exec rendezvous --quiet player start >/dev/null
+fi
 exec rendezvous --quiet queue add -- "$@" >/dev/null

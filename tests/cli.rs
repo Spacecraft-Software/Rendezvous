@@ -403,6 +403,29 @@ fn r113_launch_then_join() {
 }
 
 #[test]
+fn r407_player_start_is_idempotent() {
+    if !mpv_available() {
+        return;
+    }
+    let sb = Sandbox::new("start");
+    let dry = stdout_json(&sb.run(&["player", "start", "--dry-run", "--json"]));
+    assert_eq!(dry["data"]["action"], "would_start");
+    let first = sb.run(&["player", "start", "--json"]);
+    assert_eq!(
+        code(&first),
+        0,
+        "{}",
+        String::from_utf8_lossy(&first.stderr)
+    );
+    assert_eq!(stdout_json(&first)["data"]["action"], "started");
+    let second = stdout_json(&sb.run(&["player", "start", "--json"]));
+    assert_eq!(second["data"]["action"], "already_running");
+    let status = stdout_json(&sb.run(&["player", "status", "--json"]));
+    assert_eq!(status["data"]["running"], true);
+    assert_eq!(status["data"]["playlist_count"], 0);
+}
+
+#[test]
 fn r107_stale_socket_is_recovered() {
     if !mpv_available() {
         return;

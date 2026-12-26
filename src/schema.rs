@@ -271,6 +271,36 @@ const COMMANDS: &[CommandSpec] = &[
     },
     CommandSpec {
         noun: "player",
+        verb: Some("start"),
+        description: "Make sure a player is running: start an empty one when none listens (umpv with no files), else do nothing.",
+        parameters: || json!({ "type": "object", "properties": {} }),
+        output: || {
+            json!({
+                "type": "object",
+                "properties": {
+                    "socket": { "type": "string" },
+                    "socket_source": { "type": "string" },
+                    "action": { "type": "string", "enum": ["started", "already_running", "would_start"] },
+                    "pid": { "type": "integer", "description": "The new player's, when started" },
+                    "stale_removed": { "type": "boolean" }
+                },
+                "required": ["socket", "socket_source", "action"]
+            })
+        },
+        exit_codes: &[0, 4, 5, 6, 7],
+        examples: &[
+            (
+                "rendezvous player start",
+                "Start an empty player if none runs",
+            ),
+            ("rendezvous player start --json", "The same; JSON result"),
+        ],
+        dry_run: true,
+        idempotent: true,
+        destructive: false,
+    },
+    CommandSpec {
+        noun: "player",
         verb: Some("quit"),
         description: "Stop the running player; its playlist is lost. Destructive: needs --yes. Succeeds when none runs.",
         parameters: || json!({ "type": "object", "properties": {} }),

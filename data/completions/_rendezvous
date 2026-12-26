@@ -283,6 +283,31 @@ _arguments "${_arguments_options[@]}" : \
 '--help[Print help]' \
 && ret=0
 ;;
+(start)
+_arguments "${_arguments_options[@]}" : \
+'--format=[Output format\: json, jsonl, yaml, csv, explore (schema also takes anthropic, openai, gemini, mcp)]:FMT:_default' \
+'*--fields=[Restrict output records to these comma-separated fields]:FIELDS:_default' \
+'--color=[When to color diagnostics]:WHEN:(never always auto)' \
+'--socket=[Socket path. Default\: umpv'\''s (\`\$UMPV_SOCKET_DIR\`, \`\$XDG_RUNTIME_DIR\`, \`\$HOME\` or \`\$TMPDIR\`, plus \`/.umpv\`). An override is not shared with umpv]:PATH:_files' \
+'--launch-timeout=[How long to wait for the launch lock and a new player'\''s socket (ISO 8601 duration, at most PT60S)]:DURATION:_default' \
+'--json[Alias for \`--format json\`]' \
+'--dry-run[Show what would happen without doing it]' \
+'(-q --quiet)-v[Show every diagnostic, including \`\[INFO\]\` narration]' \
+'(-q --quiet)--verbose[Show every diagnostic, including \`\[INFO\]\` narration]' \
+'-q[Show errors only]' \
+'--quiet[Show errors only]' \
+'--no-color[Disable color (same as \`--color never\`)]' \
+'--absolute-time[Accepted for CLI Standard parity; Rendezvous never renders relative time]' \
+'-0[NUL-delimit list output (human mode), for \`xargs -0\`]' \
+'--print0[NUL-delimit list output (human mode), for \`xargs -0\`]' \
+'--yes[Confirm destructive actions without prompting]' \
+'--force[Confirm destructive actions without prompting]' \
+'--version[Print version, maintainer and project URL]' \
+'--accessible[Accessible mode\: high-contrast colors, no animation (also \`SPACECRAFT_A11Y=1\`)]' \
+'-h[Print help]' \
+'--help[Print help]' \
+&& ret=0
+;;
 (quit)
 _arguments "${_arguments_options[@]}" : \
 '--format=[Output format\: json, jsonl, yaml, csv, explore (schema also takes anthropic, openai, gemini, mcp)]:FMT:_default' \
@@ -321,6 +346,10 @@ _arguments "${_arguments_options[@]}" : \
         curcontext="${curcontext%:*:*}:rendezvous-player-help-command-$line[1]:"
         case $line[1] in
             (status)
+_arguments "${_arguments_options[@]}" : \
+&& ret=0
+;;
+(start)
 _arguments "${_arguments_options[@]}" : \
 && ret=0
 ;;
@@ -452,6 +481,10 @@ _arguments "${_arguments_options[@]}" : \
 _arguments "${_arguments_options[@]}" : \
 && ret=0
 ;;
+(start)
+_arguments "${_arguments_options[@]}" : \
+&& ret=0
+;;
 (quit)
 _arguments "${_arguments_options[@]}" : \
 && ret=0
@@ -522,6 +555,7 @@ _rendezvous__subcmd__help__subcmd__help_commands() {
 _rendezvous__subcmd__help__subcmd__player_commands() {
     local commands; commands=(
 'status:Whether a player is running, its socket, version and queue length' \
+'start:Make sure a player is running, starting an empty one if needed' \
 'quit:Stop the running player; its playlist is lost. Destructive' \
     )
     _describe -t commands 'rendezvous help player commands' commands "$@"
@@ -530,6 +564,11 @@ _rendezvous__subcmd__help__subcmd__player_commands() {
 _rendezvous__subcmd__help__subcmd__player__subcmd__quit_commands() {
     local commands; commands=()
     _describe -t commands 'rendezvous help player quit commands' commands "$@"
+}
+(( $+functions[_rendezvous__subcmd__help__subcmd__player__subcmd__start_commands] )) ||
+_rendezvous__subcmd__help__subcmd__player__subcmd__start_commands() {
+    local commands; commands=()
+    _describe -t commands 'rendezvous help player start commands' commands "$@"
 }
 (( $+functions[_rendezvous__subcmd__help__subcmd__player__subcmd__status_commands] )) ||
 _rendezvous__subcmd__help__subcmd__player__subcmd__status_commands() {
@@ -575,6 +614,7 @@ _rendezvous__subcmd__help__subcmd__schema_commands() {
 _rendezvous__subcmd__player_commands() {
     local commands; commands=(
 'status:Whether a player is running, its socket, version and queue length' \
+'start:Make sure a player is running, starting an empty one if needed' \
 'quit:Stop the running player; its playlist is lost. Destructive' \
 'help:Print this message or the help of the given subcommand(s)' \
     )
@@ -584,6 +624,7 @@ _rendezvous__subcmd__player_commands() {
 _rendezvous__subcmd__player__subcmd__help_commands() {
     local commands; commands=(
 'status:Whether a player is running, its socket, version and queue length' \
+'start:Make sure a player is running, starting an empty one if needed' \
 'quit:Stop the running player; its playlist is lost. Destructive' \
 'help:Print this message or the help of the given subcommand(s)' \
     )
@@ -599,6 +640,11 @@ _rendezvous__subcmd__player__subcmd__help__subcmd__quit_commands() {
     local commands; commands=()
     _describe -t commands 'rendezvous player help quit commands' commands "$@"
 }
+(( $+functions[_rendezvous__subcmd__player__subcmd__help__subcmd__start_commands] )) ||
+_rendezvous__subcmd__player__subcmd__help__subcmd__start_commands() {
+    local commands; commands=()
+    _describe -t commands 'rendezvous player help start commands' commands "$@"
+}
 (( $+functions[_rendezvous__subcmd__player__subcmd__help__subcmd__status_commands] )) ||
 _rendezvous__subcmd__player__subcmd__help__subcmd__status_commands() {
     local commands; commands=()
@@ -608,6 +654,11 @@ _rendezvous__subcmd__player__subcmd__help__subcmd__status_commands() {
 _rendezvous__subcmd__player__subcmd__quit_commands() {
     local commands; commands=()
     _describe -t commands 'rendezvous player quit commands' commands "$@"
+}
+(( $+functions[_rendezvous__subcmd__player__subcmd__start_commands] )) ||
+_rendezvous__subcmd__player__subcmd__start_commands() {
+    local commands; commands=()
+    _describe -t commands 'rendezvous player start commands' commands "$@"
 }
 (( $+functions[_rendezvous__subcmd__player__subcmd__status_commands] )) ||
 _rendezvous__subcmd__player__subcmd__status_commands() {
