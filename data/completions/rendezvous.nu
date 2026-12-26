@@ -233,6 +233,31 @@ module completions {
     --help(-h)                # Print help
   ]
 
+  def "nu-complete rendezvous player start color" [] {
+    [ "never" "always" "auto" ]
+  }
+
+  # Make sure a player is running, starting an empty one if needed
+  export extern "rendezvous player start" [
+    --json                    # Alias for `--format json`
+    --format: string          # Output format: json, jsonl, yaml, csv, explore (schema also takes anthropic, openai, gemini, mcp)
+    --fields: string          # Restrict output records to these comma-separated fields
+    --dry-run                 # Show what would happen without doing it
+    --verbose(-v)             # Show every diagnostic, including `[INFO]` narration
+    --quiet(-q)               # Show errors only
+    --no-color                # Disable color (same as `--color never`)
+    --color: string@"nu-complete rendezvous player start color" # When to color diagnostics
+    --absolute-time           # Accepted for CLI Standard parity; Rendezvous never renders relative time
+    --print0(-0)              # NUL-delimit list output (human mode), for `xargs -0`
+    --yes                     # Confirm destructive actions without prompting
+    --force                   # Confirm destructive actions without prompting
+    --version                 # Print version, maintainer and project URL
+    --accessible              # Accessible mode: high-contrast colors, no animation (also `SPACECRAFT_A11Y=1`)
+    --socket: path            # Socket path. Default: umpv's (`$UMPV_SOCKET_DIR`, `$XDG_RUNTIME_DIR`, `$HOME` or `$TMPDIR`, plus `/.umpv`). An override is not shared with umpv
+    --launch-timeout: string  # How long to wait for the launch lock and a new player's socket (ISO 8601 duration, at most PT60S)
+    --help(-h)                # Print help
+  ]
+
   def "nu-complete rendezvous player quit color" [] {
     [ "never" "always" "auto" ]
   }
@@ -264,6 +289,10 @@ module completions {
 
   # Whether a player is running, its socket, version and queue length
   export extern "rendezvous player help status" [
+  ]
+
+  # Make sure a player is running, starting an empty one if needed
+  export extern "rendezvous player help start" [
   ]
 
   # Stop the running player; its playlist is lost. Destructive
@@ -356,6 +385,10 @@ module completions {
 
   # Whether a player is running, its socket, version and queue length
   export extern "rendezvous help player status" [
+  ]
+
+  # Make sure a player is running, starting an empty one if needed
+  export extern "rendezvous help player start" [
   ]
 
   # Stop the running player; its playlist is lost. Destructive

@@ -12,6 +12,16 @@ deprecation period.
 
 ## Unreleased
 
+### Added
+
+- `player start` makes sure a player is running, starting an empty one when
+  none is listening and doing nothing when one is (umpv's behavior when
+  called without files). `--dry-run` reports `would_start`.
+- `overlays.umpv-rendezvous` (Nix): `umpv` becomes a shim that hands off to
+  `rendezvous`, replacing mpv's Python script. Only the `mpv` wrapper changes,
+  so mpv still comes from the binary cache. A flake check runs the shim and
+  fails if the overlay would rebuild mpv.
+
 ### Fixed
 
 - The flake builds as a `github:` input (`nix run github:Spacecraft-Software/Rendezvous`,

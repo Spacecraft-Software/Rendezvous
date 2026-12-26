@@ -58,6 +58,7 @@ CI always sets it, so a missing mpv fails the run.
 | `doc/rendezvous.texi` | The manual (Info, HTML, PDF) |
 | `doc/release/<v>/SHA256SUMS` | Written by `tools/release.sh fill`; export-ignore |
 | `nix/package.nix` | The one Nix build recipe; `flake.nix` passes the working tree, `packaging/default.nix` the release tarball. Never import `packaging/` from the flake: it is export-ignore, so a `github:` input does not contain it |
+| `nix/umpv-rendezvous.nix`, `nix/umpv-shim.sh` | R-407 overlay (`overlays.umpv-rendezvous`): the `mpv` wrapper's `bin/umpv` becomes a shim to `rendezvous` (appended to its `buildCommand`, which symlinkJoin bakes `postBuild` into); mpv-unwrapped, yt-dlp, PipeWire and OpenAL untouched. `checks.umpv-rendezvous` runs the shim against a stand-in `rendezvous`; the `umpv-rendezvous` workflow runs it when these files or the pin change |
 | `packaging/` | `default.nix`, `guix.scm` + generated `guix-crates.scm`, `PKGBUILD`; version and hashes come from `tools/release.sh fill`, never by hand; export-ignore |
 | `tools/release.sh` | `fill` / `verify` / `guix-crates` — the release kit |
 | `tools/budgets.sh` | The §22 budget gate (CI job `budgets`) |
@@ -168,6 +169,7 @@ Source: PRD v0.1 (Docs repo), maintainer decisions.
 | R-402 | `queue remove <index>` and `queue clear` shall carry the same safeguards; removal re-finds entries by mpv id | CLI Standard destructive-action rules | M | T `r402_*` | verified |
 | R-403 | Shell completions shall ship for Bash, Nushell and PowerShell, generated from the CLI and checked for staleness (Ion dropped: no programmable completion; maintainer decision 2026-12-26) | CLI Standard shell compatibility | E | T `cli::completions`; Bash, Nushell and PowerShell smoke-tested; zsh, fish and Elvish generated too | verified |
 | R-406 | Bravais shall offer Rendezvous as an optional videoPlayer / audioPlayer default handler (optional) | Desktop use | O | T Bravais #416: catalog entries `rendezvous` / `rendezvous-audio`; with them selected, `video/mp4`, `video/x-matroska` and `audio/flac` bind to `rendezvous.desktop` and the package installs; defaults unchanged | verified |
+| R-407 | A Nix overlay shall replace umpv with a shim to `rendezvous`, leaving the rest of mpv and its Python dependencies as they are (optional; scope narrowed by maintainer decision 2026-12-26) | Drop the Python umpv | O | T `checks.umpv-rendezvous` (shim installed, arguments and `MPV` passed through, no-file call runs `player start`, mpv-unwrapped not rebuilt), `r407_player_start_is_idempotent`; end-to-end run 2026-12-26: two `umpv` calls fed one player running the wrapped mpv | verified |
 
 **R-304 notes.** The Arch container is rootless podman with one UID
 mapped, so `makepkg`'s refusal to run as root was patched out *inside the

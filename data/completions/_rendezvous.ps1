@@ -222,11 +222,36 @@ Register-ArgumentCompleter -Native -CommandName 'rendezvous' -ScriptBlock {
             [CompletionResult]::new('-h', '-h', [CompletionResultType]::ParameterName, 'Print help')
             [CompletionResult]::new('--help', '--help', [CompletionResultType]::ParameterName, 'Print help')
             [CompletionResult]::new('status', 'status', [CompletionResultType]::ParameterValue, 'Whether a player is running, its socket, version and queue length')
+            [CompletionResult]::new('start', 'start', [CompletionResultType]::ParameterValue, 'Make sure a player is running, starting an empty one if needed')
             [CompletionResult]::new('quit', 'quit', [CompletionResultType]::ParameterValue, 'Stop the running player; its playlist is lost. Destructive')
             [CompletionResult]::new('help', 'help', [CompletionResultType]::ParameterValue, 'Print this message or the help of the given subcommand(s)')
             break
         }
         'rendezvous;player;status' {
+            [CompletionResult]::new('--format', '--format', [CompletionResultType]::ParameterName, 'Output format: json, jsonl, yaml, csv, explore (schema also takes anthropic, openai, gemini, mcp)')
+            [CompletionResult]::new('--fields', '--fields', [CompletionResultType]::ParameterName, 'Restrict output records to these comma-separated fields')
+            [CompletionResult]::new('--color', '--color', [CompletionResultType]::ParameterName, 'When to color diagnostics')
+            [CompletionResult]::new('--socket', '--socket', [CompletionResultType]::ParameterName, 'Socket path. Default: umpv''s (`$UMPV_SOCKET_DIR`, `$XDG_RUNTIME_DIR`, `$HOME` or `$TMPDIR`, plus `/.umpv`). An override is not shared with umpv')
+            [CompletionResult]::new('--launch-timeout', '--launch-timeout', [CompletionResultType]::ParameterName, 'How long to wait for the launch lock and a new player''s socket (ISO 8601 duration, at most PT60S)')
+            [CompletionResult]::new('--json', '--json', [CompletionResultType]::ParameterName, 'Alias for `--format json`')
+            [CompletionResult]::new('--dry-run', '--dry-run', [CompletionResultType]::ParameterName, 'Show what would happen without doing it')
+            [CompletionResult]::new('-v', '-v', [CompletionResultType]::ParameterName, 'Show every diagnostic, including `[INFO]` narration')
+            [CompletionResult]::new('--verbose', '--verbose', [CompletionResultType]::ParameterName, 'Show every diagnostic, including `[INFO]` narration')
+            [CompletionResult]::new('-q', '-q', [CompletionResultType]::ParameterName, 'Show errors only')
+            [CompletionResult]::new('--quiet', '--quiet', [CompletionResultType]::ParameterName, 'Show errors only')
+            [CompletionResult]::new('--no-color', '--no-color', [CompletionResultType]::ParameterName, 'Disable color (same as `--color never`)')
+            [CompletionResult]::new('--absolute-time', '--absolute-time', [CompletionResultType]::ParameterName, 'Accepted for CLI Standard parity; Rendezvous never renders relative time')
+            [CompletionResult]::new('-0', '-0', [CompletionResultType]::ParameterName, 'NUL-delimit list output (human mode), for `xargs -0`')
+            [CompletionResult]::new('--print0', '--print0', [CompletionResultType]::ParameterName, 'NUL-delimit list output (human mode), for `xargs -0`')
+            [CompletionResult]::new('--yes', '--yes', [CompletionResultType]::ParameterName, 'Confirm destructive actions without prompting')
+            [CompletionResult]::new('--force', '--force', [CompletionResultType]::ParameterName, 'Confirm destructive actions without prompting')
+            [CompletionResult]::new('--version', '--version', [CompletionResultType]::ParameterName, 'Print version, maintainer and project URL')
+            [CompletionResult]::new('--accessible', '--accessible', [CompletionResultType]::ParameterName, 'Accessible mode: high-contrast colors, no animation (also `SPACECRAFT_A11Y=1`)')
+            [CompletionResult]::new('-h', '-h', [CompletionResultType]::ParameterName, 'Print help')
+            [CompletionResult]::new('--help', '--help', [CompletionResultType]::ParameterName, 'Print help')
+            break
+        }
+        'rendezvous;player;start' {
             [CompletionResult]::new('--format', '--format', [CompletionResultType]::ParameterName, 'Output format: json, jsonl, yaml, csv, explore (schema also takes anthropic, openai, gemini, mcp)')
             [CompletionResult]::new('--fields', '--fields', [CompletionResultType]::ParameterName, 'Restrict output records to these comma-separated fields')
             [CompletionResult]::new('--color', '--color', [CompletionResultType]::ParameterName, 'When to color diagnostics')
@@ -276,11 +301,15 @@ Register-ArgumentCompleter -Native -CommandName 'rendezvous' -ScriptBlock {
         }
         'rendezvous;player;help' {
             [CompletionResult]::new('status', 'status', [CompletionResultType]::ParameterValue, 'Whether a player is running, its socket, version and queue length')
+            [CompletionResult]::new('start', 'start', [CompletionResultType]::ParameterValue, 'Make sure a player is running, starting an empty one if needed')
             [CompletionResult]::new('quit', 'quit', [CompletionResultType]::ParameterValue, 'Stop the running player; its playlist is lost. Destructive')
             [CompletionResult]::new('help', 'help', [CompletionResultType]::ParameterValue, 'Print this message or the help of the given subcommand(s)')
             break
         }
         'rendezvous;player;help;status' {
+            break
+        }
+        'rendezvous;player;help;start' {
             break
         }
         'rendezvous;player;help;quit' {
@@ -366,10 +395,14 @@ Register-ArgumentCompleter -Native -CommandName 'rendezvous' -ScriptBlock {
         }
         'rendezvous;help;player' {
             [CompletionResult]::new('status', 'status', [CompletionResultType]::ParameterValue, 'Whether a player is running, its socket, version and queue length')
+            [CompletionResult]::new('start', 'start', [CompletionResultType]::ParameterValue, 'Make sure a player is running, starting an empty one if needed')
             [CompletionResult]::new('quit', 'quit', [CompletionResultType]::ParameterValue, 'Stop the running player; its playlist is lost. Destructive')
             break
         }
         'rendezvous;help;player;status' {
+            break
+        }
+        'rendezvous;help;player;start' {
             break
         }
         'rendezvous;help;player;quit' {

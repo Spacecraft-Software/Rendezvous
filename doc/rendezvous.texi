@@ -227,6 +227,16 @@ its process id, mpv version, playlist length and current entry.
 @node Quitting
 @section Quitting the player
 
+@cindex player start
+@example
+rendezvous player start
+@end example
+
+Makes sure a player is running: starts an empty one when none is listening,
+as @command{umpv} does when called without files, and does nothing when one
+is.  It is safe to run repeatedly; @option{--dry-run} reports
+@code{would_start} or @code{already_running}.
+
 @cindex player quit
 @example
 rendezvous player quit
@@ -365,6 +375,17 @@ sh -c 'exec rendezvous --quiet queue add -- "$@@" >/dev/null' rendezvous %U
 
 The redirect discards the JSON result, which would otherwise end up in the
 session log; @option{--quiet} keeps standard error to real errors.
+
+@cindex umpv, replacing
+@cindex Nix overlay
+On Nix, the flake's @code{overlays.umpv-rendezvous} replaces @command{umpv},
+mpv's Python script, with a small shell script that passes its arguments to
+@command{rendezvous}, so @command{umpv} and its desktop entry still work and
+feed the same player.  Called without files it runs @samp{rendezvous player
+start}.  It changes only the last step of the @code{mpv}
+wrapper: mpv itself is not rebuilt, and @command{yt-dlp} and the PipeWire
+and OpenAL outputs stay, with the Python they bring.  @command{rendezvous}
+has to be installed beside it.
 
 @cindex shell completions
 The packages also install shell completions, generated from the command
