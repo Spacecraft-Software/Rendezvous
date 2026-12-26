@@ -144,6 +144,19 @@ fn lock_name(pipe: &str) -> String {
     format!("rendezvous-{name}.lock")
 }
 
+/// True for a path in the Windows named-pipe namespace: `\\.\pipe\name`
+/// or `\\?\pipe\name`, either slash, any case.
+#[cfg_attr(
+    not(windows),
+    allow(dead_code, reason = "used on Windows; unit-tested everywhere")
+)]
+fn is_pipe_path(path: &str) -> bool {
+    let normalized = path.replace('/', "\\").to_ascii_lowercase();
+    [r"\\.\pipe\", r"\\?\pipe\"]
+        .iter()
+        .any(|prefix| normalized.len() > prefix.len() && normalized.starts_with(prefix))
+}
+
 /// What is at the socket path.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum State {
@@ -157,11 +170,17 @@ pub(crate) enum State {
 /// a regular file, a symlink, another user's socket — is refused, because
 /// the `$TMPDIR` fallback may be a shared directory (R-105).
 #[cfg(windows)]
-#[expect(
-    clippy::unnecessary_wraps,
-    reason = "same signature as the Unix inspect, which can fail"
-)]
 pub(crate) fn inspect(sock: &SocketPath) -> Result<State, AppError> {
+    // Only the pipe namespace is ever opened: a `--socket` naming a regular
+    // file would otherwise be opened read-write and have IPC JSON written
+    // into it. The Unix branch refuses non-sockets the same way (R-105).
+    if !is_pipe_path(&sock.path.to_string_lossy()) {
+        return Err(AppError::new(
+            ErrorCode::PermissionDenied,
+            format!("`{}` is not a named pipe", sock.display()),
+            r"rendezvous --socket \\.\pipe\umpv player status",
+        ));
+    }
     // Opening the pipe to look would take an instance from mpv; only "no
     // such pipe" is certain. Busy or present both mean a server exists, and
     // the connect that follows decides.
@@ -254,6 +273,16 @@ mod tests {
                 .find(|(k, _)| k == name)
                 .map(|(_, v)| v.clone())
         }
+    }
+
+    #[test]
+    fn only_the_pipe_namespace_is_a_pipe() {
+        assert!(is_pipe_path(r"\\.\pipe\umpv"));
+        assert!(is_pipe_path(r"\\?\PIPE\x"));
+        assert!(is_pipe_path("//./pipe/umpv"));
+        assert!(!is_pipe_path(r"\\.\pipe\"));
+        assert!(!is_pipe_path(r"C:\Users\me\notes.txt"));
+        assert!(!is_pipe_path(r"\\server\share\pipe\x"));
     }
 
     #[test]

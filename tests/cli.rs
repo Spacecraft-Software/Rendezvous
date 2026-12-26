@@ -320,14 +320,20 @@ fn r112_control_characters_are_rejected() {
     assert_eq!(stderr_error(&out)["code"], "INVALID_ARGUMENT");
 }
 
-#[cfg(unix)]
 #[test]
+/// A regular file is never opened as the socket: not a socket on Unix, not
+/// a named pipe on Windows. It is refused, and left as it was.
 fn r105_non_socket_path_is_refused() {
     let sb = Sandbox::new("notsock");
-    std::fs::write(sb.socket(), b"not a socket").unwrap();
-    let out = sb.run(&["player", "status", "--json"]);
-    assert_eq!(code(&out), 4);
-    assert_eq!(stderr_error(&out)["code"], "PERMISSION_DENIED");
+    let file = sb.dir.join("not-a-socket");
+    std::fs::write(&file, b"keep me").unwrap();
+    let path = file.to_string_lossy().into_owned();
+    for args in [["player", "status", "--json"], ["queue", "list", "--json"]] {
+        let out = sb.run(&[&args[..], &["--socket", &path][..]].concat());
+        assert_eq!(code(&out), 4, "{}", String::from_utf8_lossy(&out.stderr));
+        assert_eq!(stderr_error(&out)["code"], "PERMISSION_DENIED");
+    }
+    assert_eq!(std::fs::read(&file).unwrap(), b"keep me");
 }
 
 #[test]
