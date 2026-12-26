@@ -8,17 +8,23 @@
 //!
 //! Test names carry the PRD requirement they verify (`r113_…`).
 
-#![expect(
+#![allow(
     clippy::unwrap_used,
     clippy::panic,
-    reason = "integration-test helpers fail loudly by design; clippy only exempts #[test] bodies"
+    reason = "integration-test helpers fail loudly by design; older clippy exempts only \
+              #[test] bodies, newer exempts the whole test crate, so `expect` cannot serve both"
 )]
 
 use std::io::Write;
+#[cfg(unix)]
 use std::os::unix::net::{UnixListener, UnixStream};
 use std::path::{Path, PathBuf};
-use std::process::{Command, Output, Stdio};
-use std::time::{Duration, Instant};
+#[cfg(unix)]
+use std::process::Stdio;
+use std::process::{Command, Output};
+use std::time::Duration;
+#[cfg(unix)]
+use std::time::Instant;
 
 use serde_json::Value;
 
@@ -28,6 +34,9 @@ const BIN: &str = env!("CARGO_BIN_EXE_rendezvous");
 const HEADLESS_MPV: &str = "mpv --no-config --vo=null --ao=null --force-window=no";
 
 /// A long-running, file-free source so the player stays up during a test.
+/// The longest one rendezvous invocation may take in a test.
+const RUN_LIMIT: Duration = Duration::from_secs(60);
+
 const TONE: &str = "av://lavfi:sine=duration=30";
 
 /// A private socket directory, torn down (player included) on drop.
@@ -43,8 +52,21 @@ impl Sandbox {
         Self { dir }
     }
 
+    /// Unix: `.umpv` in the sandbox, through `UMPV_SOCKET_DIR`. Windows: a
+    /// pipe named after the sandbox, through `RENDEZVOUS_SOCKET`, since the
+    /// default `\\.\pipe\umpv` would be shared by every test (R-404).
+    #[cfg(unix)]
     fn socket(&self) -> PathBuf {
         self.dir.join(".umpv")
+    }
+
+    #[cfg(windows)]
+    fn socket(&self) -> PathBuf {
+        let name = self.dir.file_name().unwrap().to_string_lossy();
+        PathBuf::from(format!(
+            r"\\.\pipe\rendezvous-{name}-{}",
+            std::process::id()
+        ))
     }
 
     fn file(&self, name: &str) -> String {
@@ -57,12 +79,14 @@ impl Sandbox {
     /// leak in from the harness running the tests.
     fn cmd(&self, args: &[&str]) -> Command {
         let mut c = Command::new(BIN);
+        // Single quotes keep a Windows path's backslashes through MPV's
+        // shell-word split.
         c.args(args)
             .env("UMPV_SOCKET_DIR", &self.dir)
             .env(
                 "MPV",
                 format!(
-                    "{HEADLESS_MPV} --log-file={}",
+                    "{HEADLESS_MPV} --log-file='{}'",
                     self.dir.join("mpv.log").display()
                 ),
             )
@@ -71,11 +95,29 @@ impl Sandbox {
             .env_remove("AGENT")
             .env_remove("CI")
             .env_remove("SPACECRAFT_A11Y");
+        #[cfg(windows)]
+        c.env("RENDEZVOUS_SOCKET", self.socket());
         c
     }
 
+    /// Runs rendezvous and collects its output, failing after
+    /// [`RUN_LIMIT`] instead of hanging. A launch must return while the
+    /// player keeps running; if the player held our stdout (inherited
+    /// handles on Windows, R-404), `output()` would wait for it forever.
     fn run(&self, args: &[&str]) -> Output {
-        self.cmd(args).output().unwrap()
+        let mut cmd = self.cmd(args);
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let _sent = tx.send(cmd.output());
+        });
+        rx.recv_timeout(RUN_LIMIT)
+            .unwrap_or_else(|_| {
+                panic!(
+                    "`rendezvous {}` did not return within {RUN_LIMIT:?}: does the player hold its stdout?",
+                    args.join(" ")
+                )
+            })
+            .unwrap()
     }
 
     /// The last lines of the player's log, for failure messages.
@@ -93,7 +135,14 @@ impl Sandbox {
     }
 
     fn quit_player(&self) {
-        if let Ok(mut s) = UnixStream::connect(self.socket()) {
+        #[cfg(unix)]
+        let stream = UnixStream::connect(self.socket());
+        #[cfg(windows)]
+        let stream = std::fs::OpenOptions::new()
+            .read(true)
+            .write(true)
+            .open(self.socket());
+        if let Ok(mut s) = stream {
             let _sent = s.write_all(b"{\"command\":[\"quit\"]}\n");
         }
     }
@@ -129,6 +178,7 @@ fn code(out: &Output) -> i32 {
 }
 
 /// The first `name` on `PATH`, found without executing anything.
+#[cfg(unix)]
 fn on_path(name: &str) -> Option<PathBuf> {
     std::env::split_paths(&std::env::var_os("PATH")?)
         .map(|dir| dir.join(name))
@@ -137,10 +187,12 @@ fn on_path(name: &str) -> Option<PathBuf> {
 
 /// How long a test waits for the player to reach a state. Generous because
 /// the Nix build sandbox runs the suite under heavy parallel load.
+#[cfg(unix)]
 const SETTLE: Duration = Duration::from_secs(10);
 
 /// Polls `cond` until it holds or [`SETTLE`] runs out. `cond` records what it
 /// last observed, so a timeout says what the player was doing instead.
+#[cfg(unix)]
 fn wait_until(mut cond: impl FnMut(&mut String) -> bool) {
     let deadline = Instant::now() + SETTLE;
     let mut last = String::new();
@@ -269,12 +321,19 @@ fn r112_control_characters_are_rejected() {
 }
 
 #[test]
+/// A regular file is never opened as the socket: not a socket on Unix, not
+/// a named pipe on Windows. It is refused, and left as it was.
 fn r105_non_socket_path_is_refused() {
     let sb = Sandbox::new("notsock");
-    std::fs::write(sb.socket(), b"not a socket").unwrap();
-    let out = sb.run(&["player", "status", "--json"]);
-    assert_eq!(code(&out), 4);
-    assert_eq!(stderr_error(&out)["code"], "PERMISSION_DENIED");
+    let file = sb.dir.join("not-a-socket");
+    std::fs::write(&file, b"keep me").unwrap();
+    let path = file.to_string_lossy().into_owned();
+    for args in [["player", "status", "--json"], ["queue", "list", "--json"]] {
+        let out = sb.run(&[&args[..], &["--socket", &path][..]].concat());
+        assert_eq!(code(&out), 4, "{}", String::from_utf8_lossy(&out.stderr));
+        assert_eq!(stderr_error(&out)["code"], "PERMISSION_DENIED");
+    }
+    assert_eq!(std::fs::read(&file).unwrap(), b"keep me");
 }
 
 #[test]
@@ -306,7 +365,12 @@ fn r110_strict_fails_on_any_missing() {
         "/no/such.mkv",
     ]);
     assert_eq!(code(&out), 3);
-    assert_eq!(stderr_error(&out)["missing"][0], "/no/such.mkv");
+    // Resolved to an absolute path: `/no/such.mkv`, or `D:\no\such.mkv`.
+    let missing = stderr_error(&out)["missing"][0]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    assert!(missing.ends_with("such.mkv"), "{missing}");
 }
 
 #[test]
@@ -432,6 +496,8 @@ fn r407_player_start_is_idempotent() {
     assert_eq!(status["data"]["playlist_count"], 0);
 }
 
+/// Unix only: a Windows pipe vanishes with its server and never goes stale.
+#[cfg(unix)]
 #[test]
 fn r107_stale_socket_is_recovered() {
     if !mpv_available() {
@@ -497,6 +563,8 @@ fn r106_concurrent_launches_make_one_player() {
     assert_eq!(count, 4);
 }
 
+// umpv on Windows always uses `\\.\pipe\umpv`, not the sandbox pipe.
+#[cfg(unix)]
 #[test]
 fn r113_umpv_joins_a_rendezvous_player() {
     // Never *run* umpv to probe for it: every argument it gets is a file to
@@ -539,7 +607,7 @@ fn players_on_any(socket: &Path) -> usize {
     players_on(socket)
 }
 
-#[cfg(not(target_os = "linux"))]
+#[cfg(all(unix, not(target_os = "linux")))]
 fn players_on_any(_socket: &Path) -> usize {
     1
 }
@@ -550,6 +618,8 @@ fn players_on_any(_socket: &Path) -> usize {
 /// can it be pointed at a headless player through `MPV`; a wrapped umpv (the
 /// NixOS `mpv` package) forces its own `MPV` and would open a window, so the
 /// test skips there rather than doing that.
+// umpv on Windows always uses `\\.\pipe\umpv`, not the sandbox pipe.
+#[cfg(unix)]
 #[test]
 fn r113_rendezvous_joins_a_umpv_player() {
     let Some(umpv) = on_path("umpv") else { return };
