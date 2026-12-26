@@ -94,8 +94,8 @@ environment.systemPackages = [ pkgs.mpv rendezvous.packages.${system}.default ];
 
 ## Installing
 
-Release v0.2.0 ships a reproducible source tarball, its CycloneDX SBOM and
-`SHA256SUMS` on the [release page](https://github.com/Spacecraft-Software/Rendezvous/releases/tag/v0.2.0).
+Release v0.3.0 ships a reproducible source tarball, its CycloneDX SBOM and
+`SHA256SUMS` on the [release page](https://github.com/Spacecraft-Software/Rendezvous/releases/tag/v0.3.0).
 
 ```sh
 nix profile install github:Spacecraft-Software/Rendezvous          # Nix (flake)
