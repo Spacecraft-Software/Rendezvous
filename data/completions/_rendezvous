@@ -37,7 +37,7 @@ _rendezvous() {
 '--accessible[Accessible mode\: high-contrast colors, no animation (also \`SPACECRAFT_A11Y=1\`)]' \
 '-h[Print help]' \
 '--help[Print help]' \
-'::targets -- Files or URLs to queue; shorthand for `queue add`. Use `--` before a target named `queue`, `player`, `schema` or `describe`:_default' \
+'::targets -- Files or URLs to queue; shorthand for `queue add`. Use `--` before a target named `queue`, `player`, `schema` or `describe`\: after a flag, such a name is read as a command:_default' \
 ":: :_rendezvous_commands" \
 "*::: :->rendezvous" \
 && ret=0

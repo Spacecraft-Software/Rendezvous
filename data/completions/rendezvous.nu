@@ -24,7 +24,7 @@ module completions {
     --socket: path            # Socket path. Default: umpv's (`$UMPV_SOCKET_DIR`, `$XDG_RUNTIME_DIR`, `$HOME` or `$TMPDIR`, plus `/.umpv`). An override is not shared with umpv
     --launch-timeout: string  # How long to wait for the launch lock and a new player's socket (ISO 8601 duration, at most PT60S)
     --help(-h)                # Print help
-    ...targets: string        # Files or URLs to queue; shorthand for `queue add`. Use `--` before a target named `queue`, `player`, `schema` or `describe`
+    ...targets: string        # Files or URLs to queue; shorthand for `queue add`. Use `--` before a target named `queue`, `player`, `schema` or `describe`: after a flag, such a name is read as a command
   ]
 
   def "nu-complete rendezvous queue color" [] {
