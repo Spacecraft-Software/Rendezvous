@@ -504,7 +504,13 @@ fn explore_or_json(
 }
 
 fn a11y_env() -> bool {
-    std::env::var_os("SPACECRAFT_A11Y")
+    a11y_value(std::env::var_os("SPACECRAFT_A11Y").as_deref())
+}
+
+/// Whether a `SPACECRAFT_A11Y` value turns accessible mode on. Apart from
+/// [`a11y_env`] so that tests need not write the process environment.
+fn a11y_value(value: Option<&OsStr>) -> bool {
+    value
         .is_some_and(|v| !(v.is_empty() || v == OsStr::new("0") || v.eq_ignore_ascii_case("false")))
 }
 
@@ -726,6 +732,17 @@ mod tests {
             .err()
             .map(|e| e.code);
         assert_eq!(err, Some(ErrorCode::InvalidArgument));
+    }
+
+    #[test]
+    fn r210_a11y_variable_turns_accessible_mode_on() {
+        for on in ["1", "true", "yes"] {
+            assert!(a11y_value(Some(OsStr::new(on))), "{on}");
+        }
+        for off in ["", "0", "false", "FALSE"] {
+            assert!(!a11y_value(Some(OsStr::new(off))), "{off}");
+        }
+        assert!(!a11y_value(None));
     }
 
     #[test]

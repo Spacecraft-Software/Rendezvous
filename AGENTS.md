@@ -163,8 +163,8 @@ Source: PRD v0.1 (Docs repo), maintainer decisions.
 | R-206 | Exit codes shall follow the canonical map plus 6 and 7, declared in `schema` | Agent control flow | M | T `schema::tests`, `r208_*` | verified |
 | R-207 | `queue list` and `player status` shall honour `--fields` | Token economy | E | T `r207_*`, `r113_*` | verified |
 | R-208 | `schema` (Draft 2020-12, provider wrappers) and `describe` shall exist | Self-description | M | T `r208_*`, `schema::tests` | verified |
-| R-209 | `--mode replace` shall need confirmation; `queue add` shall support `--dry-run` | No silent loss | M | T `r209_*`, smoke test | implemented |
-| R-210 | Accessible mode via `--accessible` / `SPACECRAFT_A11Y` shall select high contrast | Standard §18 | M | T `theme::tests` | implemented |
+| R-209 | `--mode replace` shall need confirmation; `queue add` shall support `--dry-run` | No silent loss | M | T `r209_*` (refusal without `--yes`, replacement with it); pty run 2026-12-28: prompt, "n" keeps the playlist, "y" replaces it | verified |
+| R-210 | Accessible mode via `--accessible` / `SPACECRAFT_A11Y` shall select high contrast | Standard §18 | M | T `theme::tests`, `r210_*`; pty run 2026-12-28: `--accessible` and `SPACECRAFT_A11Y=1` print the high-contrast colors | verified |
 | R-211 | `--version`/`--help` shall carry maintainer and URL; help shows ≥2 examples, one `--json` | Standard §15 | M | T `r203_*`, `cli::tests` | verified |
 | R-212 | `--verbose` shall report the resolved socket and its source | Debuggability | E | T manual run 2026-12-04 (`SOCKET_RESOLVED` diagnostic) | verified |
 | R-301 | A desktop entry shall offer "Open with" for mpv's MIME types and keep stdout out of the session log | Desktop use | E | I `desktop-file-validate` (CI) | verified |
