@@ -10,6 +10,17 @@ The `--json` output, exit codes and error codes follow the CLI Standard's
 compatibility rules: a breaking change needs a major version and a
 deprecation period.
 
+## Unreleased
+
+### Fixed
+
+- **A flag before the subcommand no longer turns it into a file name.**
+  `rendezvous --quiet queue add` queued `queue` and `add` as targets, and
+  `rendezvous --quiet player start`, which the umpv shim runs when it gets no
+  files, failed with exit 3. Targets combined with a subcommand are now a
+  usage error. After a flag, `queue`, `player`, `schema` and `describe` are
+  read as commands; put `--` before a file with one of those names.
+
 ## v0.3.0 — 2026-12-26
 
 ### Added
