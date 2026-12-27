@@ -10,7 +10,7 @@ The `--json` output, exit codes and error codes follow the CLI Standard's
 compatibility rules: a breaking change needs a major version and a
 deprecation period.
 
-## Unreleased
+## v0.3.1 — 2026-12-28
 
 ### Fixed
 
