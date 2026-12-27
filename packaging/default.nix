@@ -16,10 +16,10 @@
 }:
 
 let
-  version = "0.3.0"; # tools/release.sh
+  version = "0.3.1"; # tools/release.sh
   release = fetchurl {
     url = "https://github.com/Spacecraft-Software/Rendezvous/releases/download/v${version}/rendezvous-${version}.tar.gz";
-    hash = "sha256-39AJqiHuyf/XMMBph//OA5EN0yEmKe+isKlHzYFqes0="; # tools/release.sh
+    hash = "sha256-0Al+eaQHg4lrZPLDaBxnEaAy1EeWEoxsXC3DHkEkbiw="; # tools/release.sh
   };
 in
 callPackage ../nix/package.nix {
