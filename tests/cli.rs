@@ -427,6 +427,30 @@ fn r209_dry_run_has_no_side_effects() {
     assert!(!sb.socket().exists(), "dry run must not start a player");
 }
 
+#[test]
+fn r209_replace_needs_consent() {
+    if !mpv_available() {
+        return;
+    }
+    let sb = Sandbox::new("replace");
+    let files = player_with(&sb, &["a.mkv"]);
+    let next = "av://lavfi:sine=frequency=880:duration=30";
+
+    // Not a terminal and no --yes: refused, playlist kept, runnable hint.
+    let refused = sb.run(&["queue", "add", "--mode", "replace", "--json", "--", next]);
+    assert_eq!(code(&refused), 2);
+    let err = stderr_error(&refused);
+    assert_eq!(err["code"], "MISSING_ARGUMENT");
+    assert!(err["hint"].as_str().unwrap().contains("--yes"), "{err}");
+    assert_eq!(queued_targets(&sb), [TONE, files[0].as_str()]);
+
+    let done = sb.run(&[
+        "queue", "add", "--mode", "replace", "--yes", "--json", "--", next,
+    ]);
+    assert_eq!(code(&done), 0, "{}", String::from_utf8_lossy(&done.stderr));
+    assert_eq!(queued_targets(&sb), [next]);
+}
+
 // ---- Join or launch against real mpv (M1) ---------------------------------
 
 #[test]
