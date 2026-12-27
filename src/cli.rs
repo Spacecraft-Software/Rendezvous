@@ -118,7 +118,8 @@ pub(crate) struct Cli {
     pub(crate) command: Option<Noun>,
 
     /// Files or URLs to queue; shorthand for `queue add`. Use `--` before a
-    /// target named `queue`, `player`, `schema` or `describe`.
+    /// target named `queue`, `player`, `schema` or `describe`: after a flag,
+    /// such a name is read as a command.
     #[arg(value_name = "TARGET")]
     pub(crate) targets: Vec<OsString>,
 }
@@ -357,6 +358,16 @@ mod tests {
                 "{args:?}"
             );
         }
+    }
+
+    /// A reserved name after a flag is a command, even after a file: it
+    /// fails loudly rather than queueing. `--` makes it a target.
+    #[test]
+    fn a_flag_before_a_reserved_name_needs_the_double_dash() {
+        let bare = Cli::try_parse_from(["rendezvous", "a.mkv", "--json", "queue"]).err();
+        assert!(bare.is_some());
+        let cli = Cli::try_parse_from(["rendezvous", "--json", "--", "a.mkv", "queue"]).ok();
+        assert!(cli.is_some_and(|c| c.command.is_none() && c.targets.len() == 2));
     }
 
     #[test]

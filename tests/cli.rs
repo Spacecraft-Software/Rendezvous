@@ -321,6 +321,8 @@ fn r201_global_flags_may_precede_the_subcommand() {
     assert_eq!(code(&add), 0, "{}", String::from_utf8_lossy(&add.stderr));
     let targets = stdout_json(&add)["data"]["targets"].clone();
     assert_eq!(targets.as_array().unwrap().len(), 1, "{targets}");
+    assert_eq!(targets[0]["resolved"], file.as_str());
+    assert_eq!(targets[0]["action"], "would_queue");
 
     let start = sb.run(&["--quiet", "--dry-run", "player", "start"]);
     assert_eq!(
