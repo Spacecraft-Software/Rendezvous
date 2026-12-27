@@ -312,6 +312,30 @@ fn r205_usage_errors_are_structured() {
     );
 }
 
+/// The order the umpv shim and the desktop entry use: flags first (R-201).
+#[test]
+fn r201_global_flags_may_precede_the_subcommand() {
+    let sb = Sandbox::new("flag-order");
+    let file = sb.file("a.mkv");
+    let add = sb.run(&["--json", "--dry-run", "queue", "add", "--", &file]);
+    assert_eq!(code(&add), 0, "{}", String::from_utf8_lossy(&add.stderr));
+    let targets = stdout_json(&add)["data"]["targets"].clone();
+    assert_eq!(targets.as_array().unwrap().len(), 1, "{targets}");
+
+    let start = sb.run(&["--quiet", "--dry-run", "player", "start"]);
+    assert_eq!(
+        code(&start),
+        0,
+        "{}",
+        String::from_utf8_lossy(&start.stderr)
+    );
+
+    let mixed = sb.run(&[&file, "--json", "player", "status"]);
+    assert_eq!(code(&mixed), 2);
+    assert_eq!(stderr_error(&mixed)["code"], "INVALID_ARGUMENT");
+    assert!(!sb.socket().exists(), "nothing may start a player");
+}
+
 #[test]
 fn r112_control_characters_are_rejected() {
     let sb = Sandbox::new("control");

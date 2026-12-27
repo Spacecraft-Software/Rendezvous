@@ -108,7 +108,6 @@ Maintained by Mohamed Hammad <Mohamed.Hammad@SpacecraftSoftware.org>";
 #[command(
     name = "rendezvous",
     disable_version_flag = true,
-    args_conflicts_with_subcommands = true,
     after_help = ROOT_HELP,
 )]
 pub(crate) struct Cli {
@@ -325,6 +324,39 @@ mod tests {
     fn bare_targets_are_the_shorthand() {
         let cli = Cli::try_parse_from(["rendezvous", "a.mkv", "b.mkv"]).ok();
         assert!(cli.is_some_and(|c| c.command.is_none() && c.targets.len() == 2));
+    }
+
+    #[test]
+    fn global_flags_may_precede_the_subcommand() {
+        for args in [
+            &["--quiet", "queue", "add", "--", "a.mkv"][..],
+            &["--quiet", "player", "start"],
+            &["--json", "queue", "list"],
+            &["--format", "json", "queue", "list"],
+            &["--accessible", "--dry-run", "player", "status"],
+        ] {
+            let cli = Cli::try_parse_from(["rendezvous"].iter().chain(args));
+            assert!(
+                cli.is_ok_and(|c| c.command.is_some() && c.targets.is_empty()),
+                "{args:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn global_flags_keep_the_shorthand() {
+        for (args, targets) in [
+            (&["--quiet", "a.mkv"][..], &["a.mkv"][..]),
+            (&["--quiet", "--", "queue"], &["queue"]),
+            (&["a.mkv", "queue"], &["a.mkv", "queue"]),
+        ] {
+            let cli = Cli::try_parse_from(["rendezvous"].iter().chain(args)).ok();
+            assert!(
+                cli.is_some_and(|c| c.command.is_none()
+                    && c.targets == targets.iter().map(OsString::from).collect::<Vec<_>>()),
+                "{args:?}"
+            );
+        }
     }
 
     #[test]

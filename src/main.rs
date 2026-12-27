@@ -126,6 +126,15 @@ fn run(args: &[OsString], command: &str) -> ExitCode {
 
 fn dispatch(cli: &Cli, out: &Output, socket_from_flag: bool) -> Result<(), AppError> {
     let g = &cli.global;
+    // clap accepts `FILE --json player status`; running the subcommand would
+    // drop FILE without a word.
+    if cli.command.is_some() && !cli.targets.is_empty() {
+        return Err(AppError::new(
+            ErrorCode::InvalidArgument,
+            "targets cannot be combined with a subcommand",
+            "rendezvous queue add --help",
+        ));
+    }
     if g.version {
         return commands::version(out);
     }
